@@ -12,5 +12,5 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/|icon|apple-icon|manifest.webmanifest|favicon.ico|samples/|pdfjs/|ocr/|stipple/).*)"],
+  matcher: ["/((?!_next/|icon|apple-icon|manifest.webmanifest|favicon.ico|samples/|iphone.webp|emblems.svg|pdfjs/|ocr/|stipple/).*)"],
 };

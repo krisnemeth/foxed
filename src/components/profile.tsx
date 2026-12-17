@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Field } from "@/components/field";
 import { GoalStepper } from "@/components/goal-stepper";
 import { ThemeGrid } from "@/components/reader-settings";
+import { VoicePicker } from "@/components/voice-picker";
+import { speak } from "@/lib/speech";
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { forgetBooks } from "@/lib/book-client";
@@ -18,7 +20,7 @@ const Row = ({ title, children }: { title: string; children: ReactNode }) => (
     <div className="max-w-[460px]">{children}</div>
   </section>
 );
-const button = "press h-11 rounded-lg bg-ink px-5 text-[15px] font-semibold text-page disabled:opacity-50";
+const button = "press h-11 rounded-full bg-ink px-5 text-[15px] font-semibold text-page disabled:opacity-50";
 
 /** Minutes for the first hour, tenths of an hour up to ten, then whole hours. Always rounded down. */
 const timeRead = (seconds: number): [number, string] => {
@@ -77,6 +79,11 @@ export function Profile({ name, email, stats, settings: stored }: {
         <ThemeGrid value={settings.theme} onPick={(theme) => { applyTheme(theme); change({ theme }); }} />
       </Row>
 
+      <Row title="Voice">
+        <VoicePicker onPick={() => void speak("Jó olvasást!", "hu").catch((e: Error) => toast.error(e.message))} />
+        <p className="mt-3 text-[14px] leading-5 text-soft">Reads your words aloud. Without a connection, the voice built into your device takes over.</p>
+      </Row>
+
       <Row title="Your details">
         <form className="space-y-4" onSubmit={submit("name", async (d) => {
           const { error } = await authClient.updateUser({ name: String(d.get("name")).trim() });
@@ -107,7 +114,7 @@ export function Profile({ name, email, stats, settings: stored }: {
       </Row>
 
       <Row title="This device">
-        <button type="button" disabled={busy === "out"} className="press h-11 rounded-lg border-(length:--stroke) border-ink px-5 text-[15px] font-semibold"
+        <button type="button" disabled={busy === "out"} className="press h-11 rounded-full border-(length:--stroke) border-ink px-5 text-[15px] font-semibold"
           onClick={async () => {
             setBusy("out");
             const { error } = await authClient.signOut();

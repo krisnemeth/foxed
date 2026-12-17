@@ -84,6 +84,19 @@ export function timeReading(bookId: string) {
   return () => { clearInterval(timer); abort.abort(); keep(); send(true); };
 }
 
+/** For the landing page: the clock runs from some minutes in, and nothing is kept or sent. Returns what stops it. */
+export function pretendReading(minutes: number) {
+  let beat = Date.now();
+  now = { ms: minutes * 60_000, last: beat, row: { id: "", bookId: "", day: readingDay(), ms: minutes * 60_000 } };
+  watchers.forEach((f) => f());
+  const timer = setInterval(() => {
+    const t = Date.now();
+    if (document.visibilityState === "visible" && t - beat < SLEPT) { now.ms += t - beat; now.row!.ms += t - beat; watchers.forEach((f) => f()); }
+    beat = t;
+  }, 500);
+  return () => { clearInterval(timer); now = { ms: 0, last: 0, row: null }; };
+}
+
 const watch = (f: () => void) => { watchers.add(f); return () => { watchers.delete(f); }; };
 /** Whole seconds, or whole minutes where a running second hand would distract. */
 export const useSitting = (unit: 1 | 60 = 1) => useSyncExternalStore(watch, () => Math.floor(now.ms / 1000 / unit), () => 0);

@@ -9,20 +9,21 @@ import { clock } from "./reader-chrome";
 const weekday = (day: string, weekday: "narrow" | "long") => new Date(`${day}T12:00`).toLocaleDateString("en", { weekday });
 
 /** Today's reading against the daily goal, and the six days before it. */
-export function TimeCard({ open, onOpenChange, goal, onGoal }: { open: boolean; onOpenChange: (open: boolean) => void; goal: number; onGoal: (minutes: number) => void }) {
+export function TimeCard({ open, onOpenChange, goal, onGoal, sample }: { open: boolean; onOpenChange: (open: boolean) => void; goal: number; onGoal: (minutes: number) => void; /** minutes on the six days before today, for the landing page */ sample?: readonly number[] }) {
   /** seconds per day, without the stretch being read now: that one is counted here */
   const [past, setPast] = useState<Record<string, number> | null>(null);
   const [failed, setFailed] = useState(false);
   const now = useRowSeconds(), sitting = useSitting();
 
   const load = useCallback(() => {
+    if (sample) return setPast(Object.fromEntries(sample.map((min, i) => [readingDay(6 - i), min * 60])));
     const row = currentRow();
     return api<{ day: string; seconds: number }[]>(`/api/reading?from=${readingDay(6)}${row ? `&except=${row}` : ""}`)
       .then((days) => { setPast(Object.fromEntries(days.map((d) => [d.day, d.seconds]))); setFailed(false); })
       .catch(() => setFailed(true));
-  }, []);
+  }, [sample]);
   // Once shortly after the book opens, so the card has its numbers ready, and again each time it comes up.
-  useEffect(() => { const t = setTimeout(load, open ? 0 : 2500); return () => clearTimeout(t); }, [load, open]);
+  useEffect(() => { const t = setTimeout(() => void load(), open ? 0 : 2500); return () => clearTimeout(t); }, [load, open]);
 
   const days = [6, 5, 4, 3, 2, 1, 0].map((ago) => {
     const day = readingDay(ago);

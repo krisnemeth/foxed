@@ -1,7 +1,7 @@
 "use client";
 import { X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Sheet } from "@/components/ui/sheet";
+import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { PhoneContext, Sheet } from "@/components/ui/sheet";
 import type { Book, TocItem } from "@/reader/epub";
 import type { Count, Locator } from "@/reader/types";
 
@@ -9,7 +9,7 @@ export type Mark = Locator & { id: string; fraction: number; snippet: string };
 export type Open = { open: boolean; onOpenChange: (open: boolean) => void };
 
 export const Empty = ({ children }: { children: ReactNode }) => <p className="mx-auto max-w-[300px] px-5 py-14 text-center text-[15px] leading-[22px] text-soft text-balance">{children}</p>;
-const ROW = "flex min-h-[52px] w-full items-center gap-4 rounded-xl px-3 py-3 text-left active:bg-other";
+const ROW = "flex min-h-[52px] w-full items-center gap-4 rounded-full px-5 py-3 text-left active:bg-other";
 export const chapterAt = (book: Book, section: number) => book.toc.findLast((t) => t.section <= section);
 
 const TABS = ["Chapters", "Bookmarks"] as const;
@@ -22,10 +22,12 @@ export function ContentsSheet({ open, onOpenChange, book, language, position, co
   const [tab, setTab] = useState<(typeof TABS)[number]>("Chapters");
   const [was, setWas] = useState(open);
   if (open !== was) { setWas(open); if (open) setTab("Chapters"); }
+  const phone = useContext(PhoneContext);
   const here = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (open && tab === "Chapters") requestAnimationFrame(() => here.current?.scrollIntoView({ block: "center" }));
-  }, [open, tab]);
+    // On the landing page this would scroll the window along with the list.
+    if (open && !phone && tab === "Chapters") requestAnimationFrame(() => here.current?.scrollIntoView({ block: "center" }));
+  }, [open, tab, phone]);
 
   return (
     <Sheet

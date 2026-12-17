@@ -45,3 +45,6 @@ next-env.d.ts
 /public/pdfjs/
 /public/ocr/*
 !/public/ocr/hun.traineddata
+
+# the voice model, fetched by scripts/voice-model.mjs
+/.voice/

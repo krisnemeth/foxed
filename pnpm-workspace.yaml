@@ -1,5 +1,6 @@
 allowBuilds:
   esbuild: true
+  onnxruntime-node: false
   sharp: true
   tesseract.js: false
   unrs-resolver: false

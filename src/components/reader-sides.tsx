@@ -67,7 +67,7 @@ export function DeskButtons({ shown, left, right, words, marked, onLeft, onRight
   );
 }
 
-const ROW = "press flex h-11 w-full items-center gap-3.5 rounded-xl px-3 text-[16px] active:bg-other";
+const ROW = "press flex h-11 w-full items-center gap-3.5 rounded-full px-3 text-[16px] active:bg-other";
 
 export function MenuSide({ open, onClose, title, author, language, status, position, onPick, ...scrub }: {
   open: boolean; onClose: () => void; title: string; author: string; language: string; status: string; position: string; onPick: (p: PanelName) => void;

@@ -34,7 +34,7 @@ export function Lab() {
         <div className="mt-10 grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Default theme">
           {THEMES.map((t) => (
             <button key={t.id} type="button" role="radio" aria-checked={t.id === theme} onClick={() => applyTheme(t.id)}
-              className="press rounded-lg border-(length:--stroke) p-3 text-left text-[13px] leading-4"
+              className="press rounded-full border-(length:--stroke) p-3 text-left text-[13px] leading-4"
               style={{ background: t.page, color: t.ink, borderColor: t.id === theme ? "var(--ink)" : t.line }}>
               <span className="mb-6 flex gap-1">{[t.noun, t.verb, t.adj, t.other].map((c) => <i key={c} className="size-3 rounded-[3px]" style={{ background: c }} />)}</span>
               {t.name}
@@ -46,7 +46,7 @@ export function Lab() {
           {PAIRS.map((p) => (
             <button key={p.id} type="button" role="radio" aria-checked={p.id === pair} onClick={() => pick(p)} style={vars(p)}
               className="relative overflow-hidden rounded-xl border-(length:--stroke) border-line bg-page p-6 text-left font-sans transition-colors aria-checked:border-ink md:p-8">
-              <span className="display block pr-8 text-[clamp(2.25rem,1.4rem+2.6vw,3.5rem)]">Read in Hungarian. Keep the words.</span>
+              <span className="display block pr-8 text-[clamp(2.25rem,1.4rem+2.6vw,3.5rem)]">Learn Hungarian by the book</span>
               <span className="mt-4 block max-w-[46ch] text-[17px] leading-[1.55]">Open an EPUB, MOBI or PDF. Hold a word you don&apos;t know and its English meaning appears beside it.</span>
               <span lang="hu" className="mt-5 block text-[17px]">
                 <span className="display mr-3 text-[26px]">Őszi tükörfúró</span>árvíztűrő, gyűjtő, különös
@@ -71,8 +71,8 @@ export function Lab() {
         <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-5 py-3 md:px-10">
           <p className="min-w-0 flex-1 truncate text-[14px]"><b className="font-semibold">{paper.name}</b> with <b className="font-semibold">{chosen.name}</b></p>
           <button type="button" aria-label="Back to the defaults" onClick={() => { applyTheme(DEFAULT_THEME); pick(PAIRS.find((p) => p.id === DEFAULT_PAIR)!); }}
-            className="press grid size-11 place-items-center rounded-lg"><RotateCcw className="size-5" strokeWidth={1.75} /></button>
-          <Link href="/" className="press inline-flex h-11 items-center rounded-lg bg-ink px-5 text-[15px] font-semibold text-page">See it live</Link>
+            className="press grid size-11 place-items-center rounded-full"><RotateCcw className="size-5" strokeWidth={1.75} /></button>
+          <Link href="/" className="press inline-flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold text-page">See it live</Link>
         </div>
       </div>
     </div>

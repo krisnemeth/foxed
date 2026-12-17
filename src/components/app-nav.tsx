@@ -48,7 +48,7 @@ export function AppNav() {
           <div className="flex gap-1">
             {TABS.map(({ href, label }) => (
               <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-                className="press inline-flex h-11 items-center rounded-lg px-4 text-[15px] aria-[current]:bg-other aria-[current]:font-semibold">{label}</Link>
+                className="press inline-flex h-11 items-center rounded-full px-4 text-[15px] aria-[current]:bg-other aria-[current]:font-semibold">{label}</Link>
             ))}
           </div>
         </nav>

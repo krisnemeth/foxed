@@ -13,7 +13,8 @@ const sourceSerif = Source_Serif_4({ subsets: ["latin", "latin-ext"], style: ["n
 const garamond = EB_Garamond({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--font-garamond", preload: false });
 const vollkorn = Vollkorn({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--font-vollkorn", preload: false });
 const bitter = Bitter({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--font-bitter", preload: false });
-const atkinson = Atkinson_Hyperlegible_Next({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--font-atkinson", preload: false });
+// Next has no measurements for this one, so it can't size a stand-in and would warn on every build.
+const atkinson = Atkinson_Hyperlegible_Next({ subsets: ["latin", "latin-ext"], style: ["normal", "italic"], variable: "--font-atkinson", preload: false, adjustFontFallback: false });
 const alegreya = Alegreya({ subsets: ["latin", "latin-ext"], variable: "--font-alegreya", preload: false });
 const alegreyaSans = Alegreya_Sans({ weight: ["400", "500", "700"], subsets: ["latin", "latin-ext"], variable: "--font-alegreya-sans", preload: false });
 const bricolage = Bricolage_Grotesque({ subsets: ["latin", "latin-ext"], variable: "--font-bricolage", preload: false });

@@ -4,6 +4,8 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { RoundButton, Sheet } from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import { speak } from "@/lib/speech";
+import { VoicePicker } from "@/components/voice-picker";
 import { availableFonts, fontById, READER_FONTS } from "@/lib/reader-fonts";
 import { DEFAULT_SETTINGS, LIMITS, NOTES, TURNS, withTheme, type ReaderSettings, type Turn } from "@/lib/settings";
 import { themeById, THEMES } from "@/lib/themes";
@@ -30,11 +32,11 @@ export function ThemeGrid({ value, onPick, children }: { value: string; onPick: 
       {THEMES.map((t) => (
         <button
           key={t.id} type="button" role="radio" aria-checked={t.id === value} onClick={() => onPick(t.id)} data-theme={t.id}
-          className="round press relative h-[68px] rounded-2xl border-(length:--stroke) border-line bg-page px-3 py-1.5 text-left text-ink aria-checked:border-ink aria-checked:outline-(length:--stroke) aria-checked:outline-ink"
+          className="round press relative h-[68px] rounded-full border-(length:--stroke) border-line bg-page px-[18px] py-1.5 text-left text-ink aria-checked:border-ink aria-checked:outline-(length:--stroke) aria-checked:outline-ink"
         >
           <span className="block font-[family-name:var(--font-literata)] text-[21px] leading-7 font-medium">Aa</span>
           <span className="block truncate text-[12px] leading-4">{t.name}</span>
-          <span className="absolute top-3 right-2.5 flex gap-[3px]" aria-hidden>
+          <span className="absolute top-[17px] right-5 flex gap-[3px]" aria-hidden>
             {[t.noun, t.verb, t.adj, t.other].map((c) => <i key={c} className="size-2 rounded-[2px]" style={{ background: c }} />)}
           </span>
         </button>
@@ -45,9 +47,11 @@ export function ThemeGrid({ value, onPick, children }: { value: string; onPick: 
 }
 
 /** The card for quick changes. The page stays in view above it. */
-export function ThemesCard({ open, onOpenChange, value: s, onChange, dim, onDim, onCustomise, book }: Open & Props & {
+export function ThemesCard({ open, onOpenChange, value: s, onChange, dim, onDim, onCustomise, book, fixed }: Open & Props & {
   /** two pages are open: no scrolling, and room in the margins to write */
   book?: boolean;
+  /** no scrolling here, and no writing in the margins either */
+  fixed?: boolean;
   dim: number; onDim: (v: number) => void; onCustomise: () => void;
 }) {
   const [turns, setTurns] = useState(false);
@@ -73,10 +77,10 @@ export function ThemesCard({ open, onOpenChange, value: s, onChange, dim, onDim,
         </div>
 
         {turns && (
-          <div className={`mt-3 grid gap-1 ${book ? "grid-cols-4" : "grid-cols-5"}`} role="radiogroup" aria-label="Page turn">
-            {TURNS.filter((t) => !book || t.id !== "scroll").map((t) => (
+          <div className={`mt-3 grid gap-1 ${book || fixed ? "grid-cols-4" : "grid-cols-5"}`} role="radiogroup" aria-label="Page turn">
+            {TURNS.filter((t) => !(book || fixed) || t.id !== "scroll").map((t) => (
               <button key={t.id} type="button" role="radio" aria-checked={s.turn === t.id} onClick={() => onChange({ ...s, turn: t.id })}
-                className="press flex flex-col items-center gap-0.5 rounded-xl border-(length:--stroke) border-transparent py-1.5 text-[12px] leading-4 text-soft aria-checked:border-ink aria-checked:font-semibold aria-checked:text-ink">
+                className="press flex flex-col items-center gap-0.5 rounded-full border-(length:--stroke) border-transparent py-1.5 text-[12px] leading-4 text-soft aria-checked:border-ink aria-checked:font-semibold aria-checked:text-ink">
                 <TurnIcon id={t.id} />{t.name}
               </button>
             ))}
@@ -87,6 +91,12 @@ export function ThemesCard({ open, onOpenChange, value: s, onChange, dim, onDim,
           <SunDim className="size-[22px] shrink-0" strokeWidth={1.75} aria-hidden />
           <Slider aria-label="Brightness" min={0.2} max={1} step={0.01} value={1 - dim} onValueChange={(v) => onDim(1 - v)} />
           <SunMedium className="size-[22px] shrink-0" strokeWidth={1.75} aria-hidden />
+        </div>
+
+        <div className="mb-3 flex items-center gap-3">
+          <span className="flex-1 text-[15px]">Voice</span>
+          {/* Said at once, so the choice can be made by ear. Signed-out visitors can only hear the demo's own words. */}
+          <VoicePicker onPick={() => void speak(fixed ? "zarándok" : "Jó olvasást!", "hu").catch(() => {})} />
         </div>
 
         {book && (
@@ -103,7 +113,7 @@ export function ThemesCard({ open, onOpenChange, value: s, onChange, dim, onDim,
         )}
 
         <ThemeGrid value={s.theme} onPick={(id) => onChange(withTheme(s, id))}>
-        <button type="button" onClick={onCustomise} className="press flex h-[68px] items-center justify-center gap-2 rounded-2xl border-(length:--stroke) border-ink text-[16px] font-semibold">
+        <button type="button" onClick={onCustomise} className="press flex h-[68px] items-center justify-center gap-2 rounded-full border-(length:--stroke) border-ink text-[16px] font-semibold">
           <Settings2 className="size-5" strokeWidth={1.75} />Customise
         </button>
         </ThemeGrid>

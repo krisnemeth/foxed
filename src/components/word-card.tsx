@@ -19,6 +19,8 @@ type Props = {
   anchored?: boolean;
   /** fixed at the bottom of the screen, under the thumb, wherever the word is */
   docked?: boolean;
+  /** the phone on the landing page: docked to the bottom of this, instead of the screen */
+  inside?: HTMLElement | null;
   /** moves the page up by this much, so a word near the bottom still has room for the bubble under it */
   onShift: (px: number) => void;
   lookup: (word: string) => Promise<LookupResult>;
@@ -32,10 +34,10 @@ type Props = {
 /** shared with the page, so the two move as one */
 export const SLIDE = ".32s cubic-bezier(.2,.8,.2,1)";
 /** From the screen's edge: 23 + a radius of 32 is the 55 of an iPhone's own corner. */
-const DOCK = 23;
+const DOCK = 23, PHONE_DOCK = 14;
 const GAP = 12, EDGE = 12, ARROW = 11, CORNER = 36;
 
-export function WordCard({ open, language, anchored, docked, onShift, lookup, isSaved, onSave, onUnsave, onClass, onClose }: Props) {
+export function WordCard({ open, language, anchored, docked, inside, onShift, lookup, isSaved, onSave, onUnsave, onClass, onClose }: Props) {
   const [result, setResult] = useState<LookupResult | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -73,7 +75,8 @@ export function WordCard({ open, language, anchored, docked, onShift, lookup, is
       if (docked) {
         // The card stays put. The page only moves if the word itself would be under it.
         const low = open.rects[open.rects.length - 1].bottom;
-        return setPlace({ left: (innerWidth - w) / 2, top: innerHeight - DOCK - h, shift: Math.max(0, low + GAP - (innerHeight - DOCK - h)), arrow: w / 2 });
+        const box = inside?.getBoundingClientRect() ?? { top: 0, width: innerWidth, height: innerHeight }, top = box.height - (inside ? PHONE_DOCK : DOCK) - h;
+        return setPlace({ left: (box.width - w) / 2, top, shift: Math.max(0, low - box.top + GAP - top), arrow: w / 2 });
       }
       // Always under the word, where the thumb is. A hyphenated word has two rects; point at the lower one.
       const word = open.rects[open.rects.length - 1], cx = word.left + word.width / 2;
@@ -89,7 +92,7 @@ export function WordCard({ open, language, anchored, docked, onShift, lookup, is
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [open, docked]);
+  }, [open, docked, inside]);
 
   // The page and the bubble move together. An anchored bubble rides on the document, so the window scrolls instead.
   const shift = place?.shift ?? 0;
@@ -109,7 +112,7 @@ export function WordCard({ open, language, anchored, docked, onShift, lookup, is
   const bubble = (
     <div
       ref={ref}
-      className={`cast ${anchored ? "absolute" : "fixed"} z-50 ${docked ? "w-[min(440px,calc(100vw-46px))]" : "w-[min(380px,calc(100vw-24px))]"} [--foot:env(safe-area-inset-bottom)]`}
+      className={`cast ${anchored ? "absolute" : "fixed"} z-50 ${inside ? "w-[calc(100%-28px)]" : docked ? "w-[min(440px,calc(100vw-46px))]" : "w-[min(380px,calc(100vw-24px))]"} [--foot:env(safe-area-inset-bottom)]`}
       style={place ? {
         left: place.left + origin.x, top: place.top + origin.y,
         ...(!anchored && !docked && { transform: `translateY(${-shift}px)`, transition: `transform ${SLIDE}` }),
@@ -145,7 +148,7 @@ export function WordCard({ open, language, anchored, docked, onShift, lookup, is
         </button>
 
         <div className="px-5 pt-4 pr-14">
-          <h2 lang={language} className="font-[family-name:var(--font-literata)] text-[26px] leading-8 font-semibold tracking-[-0.015em] break-words">
+          <h2 lang={language} className={`font-[family-name:var(--font-literata)] ${inside ? "text-[22px]" : "text-[26px]"} leading-8 font-semibold tracking-[-0.015em] break-words`}>
             {title}
             {entry && <span lang="en" className="font-sans text-[14px] font-normal tracking-normal whitespace-nowrap text-soft"><span aria-hidden className="mx-1.5">·</span><span className="tag">{posName(entry.pos)}</span></span>}
           </h2>
@@ -173,5 +176,5 @@ export function WordCard({ open, language, anchored, docked, onShift, lookup, is
       </motion.div>
     </div>
   );
-  return createPortal(bubble, document.body);
+  return createPortal(bubble, inside ?? document.body);
 }

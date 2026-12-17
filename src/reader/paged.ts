@@ -72,7 +72,7 @@ export class PagedView implements BookView {
     this.stage = document.createElement("div");
     this.stage.style.cssText = `position:absolute;inset:0;overflow:hidden;touch-action:${o.compact ? "pan-y" : "none"};user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:var(--page);`;
     this.probe = document.createElement("div");
-    this.probe.style.cssText = "position:absolute;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)";
+    this.probe.style.cssText = "position:absolute;visibility:hidden;padding:var(--safe-top) 0 var(--safe-bottom)";
     container.append(this.stage, this.probe);
     this.ghost = this.face();
     this.counter = this.face();
@@ -119,8 +119,8 @@ export class PagedView implements BookView {
     const w = W / this.spread;
     const big = Math.min(W, H) >= 700;
     // The controls float over the page on glass, so it needs no room set aside for them.
-    const top = this.o.compact ? 30 : st + (big ? 56 : 26);
-    let bottom = this.o.compact ? 26 : Math.max(sb, 10) + (big ? 44 : 18);
+    const top = this.o.compact ? st + 14 : st + (big ? 56 : 26);
+    let bottom = this.o.compact ? sb + 6 : Math.max(sb, 10) + (big ? 44 : 18);
     // Whole lines only, so the last line of every page sits at the same height.
     const line = fontSize * lineHeight;
     bottom = H - top - Math.floor((H - top - bottom) / line) * line;
@@ -189,7 +189,7 @@ export class PagedView implements BookView {
   /** Counts the whole book's pages in the gaps between touches. */
   private async count() {
     const version = this.version, { book } = this.o;
-    if (this.o.compact || this.counted === version) return;
+    if (this.counted === version) return;
     this.counted = version;
     this.o.events.onCount(null);
     const sections: number[] = [], toc: number[] = book.toc.map(() => 1);

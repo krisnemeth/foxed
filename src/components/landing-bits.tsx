@@ -1,7 +1,8 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { SayButton } from "./say-button";
-import { applyTheme, DEFAULT_THEME, THEMES, themeVars } from "@/lib/themes";
+import { DEFAULT_THEME, THEMES } from "@/lib/themes";
+import { Emblem } from "./wordmark";
 
 const watch = (fn: () => void) => {
   const o = new MutationObserver(fn);
@@ -11,25 +12,30 @@ const watch = (fn: () => void) => {
 export const useRootData = (key: "theme" | "pair", fallback: string) =>
   useSyncExternalStore(watch, () => document.documentElement.dataset[key] ?? fallback, () => fallback);
 
+const mark = (c: string): CSSProperties => ({ background: `var(--${c})` });
+
+/** One sheet of paper that takes on whichever theme is picked. The rest of the page stays as it is. */
 export function LandingThemes() {
-  const current = useRootData("theme", DEFAULT_THEME);
+  const [id, setId] = useState(DEFAULT_THEME);
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="radiogroup" aria-label="Theme">
-      {THEMES.map((t) => (
-        <button
-          key={t.id} type="button" role="radio" aria-checked={t.id === current} onClick={() => applyTheme(t.id)}
-          className="press flex min-h-[148px] flex-col justify-between rounded-lg border-(length:--stroke) p-4 text-left md:min-h-[190px] md:p-5"
-          style={{ ...themeVars(t), background: t.page, color: t.ink, borderColor: t.id === current ? "var(--ink)" : t.line }}
-        >
-          <span lang="hu" className="font-[family-name:var(--font-literata)] text-[17px] leading-[1.6] md:text-[21px]">
-            A <span className="marked" style={{ background: t.noun }}>nap</span> <span className="marked" style={{ background: t.adj }}>tüzesen</span> <span className="marked" style={{ background: t.verb }}>sütött</span>.
-          </span>
-          <span className="flex items-center justify-between text-[14px]">
+    <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr] lg:gap-8">
+      <div data-theme={id} className="framed relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-4xl border-(length:--stroke) border-ink bg-page p-7 text-ink transition-colors duration-300 md:p-12">
+        <p lang="hu" className="font-[family-name:var(--font-literata)] text-[clamp(1.35rem,1rem+1.5vw,2.1rem)] leading-[1.55]">
+          Egy <span className="marked" style={mark("adj")}>piros</span> köpenyeges, <span className="marked" style={mark("adj")}>szőke</span> <span className="marked" style={mark("noun")}>dalia</span> <span className="marked" style={mark("verb")}>lovagol</span> <span className="marked" style={mark("other")}>elöl</span>. Darutoll a <span className="marked" style={mark("noun")}>süvegén</span>.
+        </p>
+        <p className="mt-8 flex items-center gap-3 text-[15px] text-soft"><Emblem className="size-11 text-ink" />{THEMES.find((t) => t.id === id)!.name}</p>
+      </div>
+      <div className="grid grid-cols-2 content-center gap-2.5 lg:grid-cols-1 xl:grid-cols-2" role="radiogroup" aria-label="Theme">
+        {THEMES.map((t) => (
+          <button
+            key={t.id} type="button" role="radio" aria-checked={t.id === id} onClick={() => setId(t.id)} data-theme={t.id}
+            className="press flex h-14 items-center justify-between gap-2 rounded-full border-(length:--stroke) border-line bg-page px-5 text-left text-[14px] leading-4 text-ink aria-checked:border-ink aria-checked:font-semibold aria-checked:outline-2 aria-checked:outline-offset-2 aria-checked:outline-[#222]"
+          >
             {t.name}
-            <span aria-hidden className={`size-2.5 rounded-full ${t.id === current ? "" : "opacity-0"}`} style={{ background: t.ink }} />
-          </span>
-        </button>
-      ))}
+            <span aria-hidden className="grid shrink-0 grid-cols-2 gap-[3px]">{[t.noun, t.verb, t.adj, t.other].map((c) => <i key={c} className="size-2 rounded-full" style={{ background: c }} />)}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -47,7 +47,9 @@
 }
 
 :root {
-  --bar-foot: max(calc(env(safe-area-inset-bottom) - 8px), 14px);
+  /* Named, so the phone on the landing page can have its own. */
+  --safe-top: env(safe-area-inset-top); --safe-bottom: env(safe-area-inset-bottom);
+  --bar-foot: max(calc(var(--safe-bottom) - 8px), 14px);
   --danger: #a22; --stroke: 1.5px;
   --fold-under: linear-gradient(90deg, rgb(0 0 0/.34), rgb(0 0 0/.14) 30%, rgb(0 0 0/.04) 65%, transparent);
   --fold-back: linear-gradient(90deg, rgb(0 0 0/.2), rgb(0 0 0/.07) 10%, rgb(255 255 255/var(--sheen)) 32%, rgb(0 0 0/.07) 68%, transparent);
@@ -81,9 +83,9 @@ html[data-surface="page"] .status-bar { background-color: var(--page); }
 /* While a book is open the sheet of paper is the whole screen, status bar included. */
 html[data-surface="page"], html[data-surface="page"] body { background: var(--page); }
 
-.glass { height: calc(env(safe-area-inset-top) + 26px); }
-.glass.bottom-0 { height: calc(env(safe-area-inset-bottom) + 72px); }
-[data-chrome] .glass.top-0 { height: calc(max(env(safe-area-inset-top), 10px) + 78px); }
+.glass { height: calc(var(--safe-top) + 26px); }
+.glass.bottom-0 { height: calc(var(--safe-bottom) + 72px); }
+[data-chrome] .glass.top-0 { height: calc(max(var(--safe-top), 10px) + 78px); }
 [data-chrome] .glass.bottom-0 { height: 184px; }
 @media (prefers-reduced-transparency: reduce) { .glass > i { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
 
@@ -102,15 +104,15 @@ html[data-surface="page"], html[data-surface="page"] body { background: var(--pa
   --gutter-right: url(/stipple/left.png) calc(100% + 52px) 0/96px 240px repeat-y;
   --word-line: inset 0 -2px 0 var(--ink);
 }
-html[data-theme="tattoo"] .round:not(.bg-ink):not([data-theme]), [data-theme="tattoo"].round { background-image: url(/stipple/up-small.png); background-size: 240px 24px; background-repeat: repeat-x; background-position: 0 calc(100% + 9px); }
-html[data-theme="tattoo"] .framed { position: relative; }
-html[data-theme="tattoo"] .framed::after { content: ""; position: absolute; inset: 3px; border: 1px solid var(--ink); --in: calc(var(--radius-4xl, 2rem) - var(--stroke) - 3px); border-radius: var(--in) var(--in) var(--foot-in, var(--in)) var(--foot-in, var(--in)); pointer-events: none; z-index: 20; opacity: .75; }
-html[data-theme="tattoo"] .cast::before { content: ""; position: absolute; z-index: -1; left: 22px; right: 22px; bottom: calc(100% - 2px); height: 30px; background: url(/stipple/up-small.png) 0 100%/240px 24px repeat-x; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); pointer-events: none; }
-html[data-theme="tattoo"] .key { background-image: url(/stipple/up-small.png); background-size: 240px 24px; background-repeat: repeat-x; background-position: 0 calc(100% + 9px); }
+[data-theme="tattoo"] .round:not(.bg-ink):not([data-theme]), [data-theme="tattoo"].round { background-image: url(/stipple/up-small.png); background-size: 240px 24px; background-repeat: repeat-x; background-position: 0 calc(100% + 9px); }
+[data-theme="tattoo"] .framed { position: relative; }
+[data-theme="tattoo"] .framed::after { content: ""; position: absolute; inset: 3px; border: 1px solid var(--ink); --in: calc(var(--radius-4xl, 2rem) - var(--stroke) - 3px); border-radius: var(--in) var(--in) var(--foot-in, var(--in)) var(--foot-in, var(--in)); pointer-events: none; z-index: 20; opacity: .75; }
+[data-theme="tattoo"] .cast::before { content: ""; position: absolute; z-index: -1; left: 22px; right: 22px; bottom: calc(100% - 2px); height: 30px; background: url(/stipple/up-small.png) 0 100%/240px 24px repeat-x; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); pointer-events: none; }
+[data-theme="tattoo"] .key { background-image: url(/stipple/up-small.png); background-size: 240px 24px; background-repeat: repeat-x; background-position: 0 calc(100% + 9px); }
 /* Lower down under the desk's clock, whose label sits right at the bottom. */
-html[data-theme="tattoo"] .key.desk-time { background-position-y: calc(100% + 15px); }
-html[data-theme="tattoo"] .seg { border: 1.5px solid var(--ink); background-image: url(/stipple/up-small.png); background-size: 240px 24px; background-repeat: repeat-x; background-position: 0 calc(100% + 18px); }
-html[data-theme="tattoo"] .marked { box-shadow: var(--word-line); }
+[data-theme="tattoo"] .key.desk-time { background-position-y: calc(100% + 15px); }
+[data-theme="tattoo"] .seg { border: 1.5px solid var(--ink); background-image: url(/stipple/up-small.png); background-size: 240px 24px; background-repeat: repeat-x; background-position: 0 calc(100% + 18px); }
+[data-theme="tattoo"] .marked { box-shadow: var(--word-line); }
 /*
  * Micrographics: the small print of technical drawings. One-pixel lines, rulers along the edges, register
  * crosses in the page's margins, and labels in capitals. Only real figures get a label; nothing is there to look busy.
@@ -136,17 +138,17 @@ html[data-theme="tattoo"] .marked { box-shadow: var(--word-line); }
   --ruler-y: repeating-linear-gradient(currentColor 0 1px, transparent 1px 6px);
   --ruler-y5: repeating-linear-gradient(currentColor 0 1px, transparent 1px 30px);
 }
-html[data-theme="micro"] .tag { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
-html[data-theme="micro"] .marked { box-shadow: var(--word-line); }
-html[data-theme="micro"] .framed { position: relative; }
-html[data-theme="micro"] .framed::after { content: ""; position: absolute; left: 0; top: 36px; bottom: 36px; width: 7px; pointer-events: none; z-index: 20; color: var(--fine); background: var(--ruler-y) 0 0/4px 100% no-repeat, var(--ruler-y5) 0 0/7px 100% no-repeat; }
-html[data-theme="micro"] .bar::before { content: ""; position: absolute; left: 34px; right: 34px; top: 0; height: 3px; pointer-events: none; opacity: .6; background: var(--ruler-x); }
-html[data-theme="micro"] .track { background: var(--ruler-x); color: var(--fine); }
+[data-theme="micro"] .tag { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+[data-theme="micro"] .marked { box-shadow: var(--word-line); }
+[data-theme="micro"] .framed { position: relative; }
+[data-theme="micro"] .framed::after { content: ""; position: absolute; left: 0; top: 36px; bottom: 36px; width: 7px; pointer-events: none; z-index: 20; color: var(--fine); background: var(--ruler-y) 0 0/4px 100% no-repeat, var(--ruler-y5) 0 0/7px 100% no-repeat; }
+[data-theme="micro"] .bar::before { content: ""; position: absolute; left: 34px; right: 34px; top: 0; height: 3px; pointer-events: none; opacity: .6; background: var(--ruler-x); }
+[data-theme="micro"] .track { background: var(--ruler-x); color: var(--fine); }
 /* Tarot: a card's double frame around flat colour, after the printed decks of 1909. */
 [data-theme="tarot"] { --danger: #b22; --stroke: 2px; --word-line: inset 0 -1.5px 0 var(--ink); }
-html[data-theme="tarot"] .framed { position: relative; }
-html[data-theme="tarot"] .framed::after { content: ""; position: absolute; inset: 4px; border: 1px solid var(--ink); --in: calc(var(--radius-4xl, 2rem) - var(--stroke) - 4px); border-radius: var(--in) var(--in) var(--foot-in, var(--in)) var(--foot-in, var(--in)); pointer-events: none; z-index: 20; }
-html[data-theme="tarot"] .marked { box-shadow: var(--word-line); }
+[data-theme="tarot"] .framed { position: relative; }
+[data-theme="tarot"] .framed::after { content: ""; position: absolute; inset: 4px; border: 1px solid var(--ink); --in: calc(var(--radius-4xl, 2rem) - var(--stroke) - 4px); border-radius: var(--in) var(--in) var(--foot-in, var(--in)) var(--foot-in, var(--in)); pointer-events: none; z-index: 20; }
+[data-theme="tarot"] .marked { box-shadow: var(--word-line); }
 [data-theme="dusk"], [data-theme="night"], [data-theme="dark"] { --danger: #f87; }
 
 [data-theme="dark"] { --cover: #622; }
@@ -206,6 +208,23 @@ html[data-theme="tarot"] .marked { box-shadow: var(--word-line); }
 @utility press {
   transition: transform 120ms ease-out, background-color 120ms ease-out, opacity 120ms ease-out;
   &:active { transform: scale(0.97); }
+}
+
+/*
+ * The phone on the landing page. The screen keeps everything fixed inside itself, so the real reader, its sheets and
+ * its word card work in there as they do on a phone. The sizes are measured from the picture of the frame.
+ */
+/* A highlighter drawn across a word from left to right. */
+.stroke-in { background-repeat: no-repeat; background-size: 0% 100%; transition: background-size 420ms cubic-bezier(.4, 0, .2, 1); }
+.stroke-in[data-on] { background-size: 100% 100%; }
+.stroke-in.marked:not([data-on]) { box-shadow: none; }
+html:has([data-landing]) { scroll-behavior: smooth; }
+.phone { position: relative; width: var(--phone); aspect-ratio: 1350 / 2781; }
+.phone > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.phone-screen {
+  position: absolute; left: 4.1%; top: 1.7%; width: 91.8%; height: 96.64%; overflow: hidden; transform: translateZ(0);
+  border-radius: calc(var(--phone) * .15); background: var(--page); color: var(--ink);
+  --safe-top: calc(var(--phone) * .125); --safe-bottom: 20px; --bar-foot: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {

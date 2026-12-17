@@ -103,10 +103,12 @@ function Row({ word: w, here, open, expanded, onOpen, onExpand, onLearned, onDel
 type ListProps = {
   bookId: string; words: DayWord[];
   onLearned: (w: DayWord) => Promise<void>; onDelete: (w: DayWord) => Promise<void>; onUndo: (w: DayWord) => Promise<void>;
+  /** on the landing page, where there is no list to go to yet */
+  demo?: boolean;
 };
 
 /** The words saved since three this morning, from any book. The Words tab keeps them all. */
-export function WordsList({ bookId, words, onLearned, onDelete, onUndo }: ListProps) {
+export function WordsList({ bookId, words, onLearned, onDelete, onUndo, demo }: ListProps) {
   const [slid, setSlid] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [gone, setGone] = useState<{ word: DayWord; how: "Learned" | "Deleted" } | null>(null);
@@ -137,15 +139,15 @@ export function WordsList({ bookId, words, onLearned, onDelete, onUndo }: ListPr
           </ul>
         ) : !gone && <Empty>No words yet today. Hold a word on the page, then tap Save.</Empty>}
         {gone && (
-          <div role="status" className="sticky bottom-[var(--foot,max(8px,env(safe-area-inset-bottom)))] z-10 mt-3 flex min-h-12 items-center gap-3 rounded-xl bg-other py-1 pr-1 pl-4 text-[15px] leading-5">
+          <div role="status" className="sticky bottom-[var(--foot,max(8px,env(safe-area-inset-bottom)))] z-10 mt-3 flex min-h-12 items-center gap-3 rounded-full bg-other py-1 pr-1 pl-4 text-[15px] leading-5">
             <span className="min-w-0 flex-1 break-words">{gone.how}: <span lang={gone.word.language} className="font-[family-name:var(--font-literata)] font-medium">{gone.word.lemma}</span></span>
-            <button type="button" onClick={undo} className="press h-11 rounded-lg px-4 font-semibold">Undo</button>
+            <button type="button" onClick={undo} className="press h-11 rounded-full px-4 font-semibold">Undo</button>
           </div>
         )}
-        <Link href="/words" className="round press mx-2 mt-4 flex h-12 items-center justify-center rounded-full border-(length:--stroke) border-ink text-[16px] font-semibold">All saved words</Link>
+        {!demo && <><Link href="/words" className="round press mx-2 mt-4 flex h-12 items-center justify-center rounded-full border-(length:--stroke) border-ink text-[16px] font-semibold">All saved words</Link>
         <p className="mx-auto mt-3 max-w-[300px] text-center text-[13px] leading-[18px] text-soft text-balance">
           {words.length > 0 && "Tap a word for its full entry. Slide it left to tick it off or delete it. "}This list clears at 03:00. All saved words keeps everything.
-        </p>
+        </p></>}
       </div>
   );
 }

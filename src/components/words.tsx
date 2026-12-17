@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 import { hush, speak } from "@/lib/speech";
 import { CLASS_LABEL, posName, wordClass, type WordClass } from "@/lib/word-class";
 import { InContext } from "./in-context";
+import { VoicePicker } from "./voice-picker";
 
 type Word = {
   id: string; surface: string; lemma: string; pos: string; ipa: string | null; senses: Sense[];
@@ -65,17 +66,17 @@ export function Words({ initial }: { initial: Word[] }) {
   };
 
   const reading = playing !== null;
-  const iconButton = "press grid size-11 place-items-center rounded-lg";
+  const iconButton = "press grid size-11 place-items-center rounded-full";
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
         <h1 className="display text-[36px] md:text-[44px]">Words</h1>
         {words.length > 0 && (
-          <div className="flex rounded-xl border-(length:--stroke) border-ink rim-1" role="tablist" aria-label="Which words">
+          <div className="flex rounded-full border-(length:--stroke) border-ink rim-1" role="tablist" aria-label="Which words">
             {[false, true].map((v) => (
               <button key={String(v)} type="button" role="tab" aria-selected={learned === v} onClick={() => { stop(); setLearned(v); setFilter(null); }}
-                className="h-10 rounded-lg px-4 text-[14px] aria-selected:bg-ink aria-selected:font-semibold aria-selected:text-page">
+                className="h-10 rounded-full px-4 text-[14px] aria-selected:bg-ink aria-selected:font-semibold aria-selected:text-page">
                 {v ? "Learned" : "Learning"} <span className="tabular-nums opacity-70">{words.filter((w) => w.learned === v).length}</span>
               </button>
             ))}
@@ -97,7 +98,7 @@ export function Words({ initial }: { initial: Word[] }) {
             const n = tab.filter((w) => wordClass(w.pos) === c).length;
             return n > 0 && (
               <button key={c} type="button" aria-pressed={filter === c} onClick={() => { stop(); setFilter(filter === c ? null : c); }}
-                className="press h-11 rounded-lg border-(length:--stroke) px-3.5 text-[14px] text-ink aria-pressed:font-semibold"
+                className="press h-11 rounded-full border-(length:--stroke) px-3.5 text-[14px] text-ink aria-pressed:font-semibold"
                 style={{ background: `var(--${c})`, borderColor: filter === c ? "var(--ink)" : "transparent" }}>
                 {CLASS_LABEL[c]} <span className="tabular-nums">{n}</span>
               </button>
@@ -107,13 +108,15 @@ export function Words({ initial }: { initial: Word[] }) {
       )}
 
       {shown.length > 0 && (
-        <div className="sticky top-[calc(env(safe-area-inset-top)+8px)] z-20 mt-5 flex items-center justify-between gap-4 rounded-2xl border-(length:--stroke) border-ink bg-page rim-2 pr-4">
-          <button type="button" onClick={() => (reading ? stop() : play(shown, english))} className="press inline-flex h-11 items-center gap-2.5 rounded-lg bg-ink pr-5 pl-4 text-[15px] font-semibold text-page">
+        <div className="sticky top-[calc(env(safe-area-inset-top)+8px)] z-20 mt-5 flex items-center justify-between gap-4 rounded-full border-(length:--stroke) border-ink bg-page rim-1.5 pr-4!">
+          <button type="button" onClick={() => (reading ? stop() : play(shown, english))} className="press inline-flex h-11 items-center gap-2.5 rounded-full bg-ink pr-5 pl-4 text-[15px] font-semibold text-page">
             {reading ? <Square className="size-4 fill-current" /> : <Play className="size-4 fill-current" />}{reading ? "Stop" : "Read aloud"}
           </button>
           <label className="flex items-center gap-3 text-[14px]">With English<Switch checked={english} onCheckedChange={setEnglish} /></label>
         </div>
       )}
+
+      {shown.length > 0 && <div className="mt-3 flex items-center justify-between gap-4 pl-1 text-[14px]">Voice<VoicePicker onPick={stop} /></div>}
 
       {words.length > 0 && !tab.length && (
         <p className="mt-10 max-w-[46ch] text-[17px] leading-[1.55]">{learned ? "Nothing here yet. Tick a word when you know it, and it moves here and loses its highlight in your books." : "You've learned every word you saved. Time for another chapter."}</p>

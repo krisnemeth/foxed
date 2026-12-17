@@ -305,7 +305,7 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
           {error ? (
             <div className="max-w-sm">
               <p className="text-[17px] leading-6">{error}</p>
-              <Link href="/library" className="press mt-5 inline-flex h-11 items-center rounded-lg bg-ink px-5 text-[15px] font-semibold text-page">Back to library</Link>
+              <Link href="/library" className="press mt-5 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-semibold text-page">Back to library</Link>
             </div>
           ) : (
             <div>

@@ -1,4 +1,5 @@
 "use client";
+import { useSyncExternalStore } from "react";
 
 const CODES: Record<string, string> = { hu: "hu-HU", en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", it: "it-IT" };
 
@@ -46,14 +47,11 @@ function utter(text: string, lang: string, rate: number, voice: SpeechSynthesisV
 }
 
 let turn = 0;
-/** Uses the voices built into the device, so it is free and works offline. Resolves when speech ends. */
-export async function speak(text: string, lang: string, rate = 0.9): Promise<void> {
+
+/** The voice built into the device: for when there's no connection, or ours can't be reached. */
+async function device(text: string, lang: string, rate: number, me: number): Promise<void> {
   const s = synth();
   if (!s) throw new Error("This browser can't read aloud.");
-  const me = ++turn;
-  // Safari: play like a book or a song does, rather than as a sound effect.
-  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-  if (session) try { session.type = "playback"; } catch {}
   const busy = s.speaking || s.pending;
   current = null;
   if (busy) s.cancel();
@@ -75,4 +73,45 @@ export async function speak(text: string, lang: string, rate = 0.9): Promise<voi
   if (!(await utter(text, lang, rate, voice, 3000)) && me === turn) throw new Error(SILENT);
 }
 
-export const hush = () => { turn++; current = null; synth()?.cancel(); };
+export type Voice = "female" | "male";
+const KEY = "marginalia-voice";
+const watchers = new Set<() => void>();
+const chosen = (): Voice => { try { return localStorage.getItem(KEY) === "male" ? "male" : "female"; } catch { return "female"; } };
+export const chooseVoice = (v: Voice) => { try { localStorage.setItem(KEY, v); } catch {} watchers.forEach((f) => f()); };
+/** Who reads aloud. Kept per device. */
+export const useVoice = () => useSyncExternalStore((f) => { watchers.add(f); return () => { watchers.delete(f); }; }, chosen, () => "female" as Voice);
+
+/** One player for everything: once a tap has started it, Safari lets it go on to the next word by itself. */
+let player: HTMLAudioElement | null = null;
+/** The first word after a quiet spell waits for the voice to wake up. */
+const PATIENCE = 20_000;
+
+/** Our own voice. Resolves true when it has been heard (or stopped), false if it couldn't be played. */
+function recorded(text: string, lang: string, me: number) {
+  return new Promise<boolean>((ok) => {
+    const p = (player ??= new Audio()), abort = new AbortController(), on = { signal: abort.signal };
+    const done = (heard: boolean) => { clearTimeout(late); abort.abort(); ok(heard || me !== turn); };
+    const late = setTimeout(() => { p.pause(); done(false); }, PATIENCE);
+    p.addEventListener("playing", () => clearTimeout(late), on);
+    p.addEventListener("ended", () => done(true), on);
+    p.addEventListener("error", () => done(false), on);
+    // Stopped by us, for another word or on the way out. A word that ends also pauses, and that isn't a stop.
+    p.addEventListener("pause", () => { if (me !== turn) done(true); }, on);
+    p.src = `/api/say?${new URLSearchParams({ text, lang, voice: chosen() })}`;
+    p.play().catch(() => done(false));
+  });
+}
+
+/** Reads aloud with our own voice, or the device's if that fails. Resolves when it has been said. */
+export async function speak(text: string, lang: string, rate = 0.9): Promise<void> {
+  const me = ++turn;
+  // Safari: play like a book or a song does, rather than as a sound effect that the silent switch turns off.
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) try { session.type = "playback"; } catch {}
+  synth()?.cancel();
+  player?.pause();
+  if (navigator.onLine && (lang === "hu" || lang === "en") && text.length <= 160 && await recorded(text, lang, me)) return;
+  if (me === turn) await device(text, lang, rate, me);
+}
+
+export const hush = () => { turn++; current = null; synth()?.cancel(); player?.pause(); };

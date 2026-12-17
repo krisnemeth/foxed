@@ -40,7 +40,7 @@ const Progress = ({ share, className }: { share: number; className?: string }) =
 );
 
 const Bin = ({ book, onClick, className }: { book: Item; onClick: () => void; className?: string }) => (
-  <button type="button" aria-label={`Remove ${book.title}`} onClick={onClick} className={`press grid size-11 shrink-0 place-items-center rounded-lg text-soft ${className}`}><Trash2 className="size-[18px]" strokeWidth={1.75} /></button>
+  <button type="button" aria-label={`Remove ${book.title}`} onClick={onClick} className={`press grid size-11 shrink-0 place-items-center rounded-full text-soft ${className}`}><Trash2 className="size-[18px]" strokeWidth={1.75} /></button>
 );
 
 export function Library({ books }: { books: Item[] }) {
@@ -75,7 +75,7 @@ export function Library({ books }: { books: Item[] }) {
   const current = books.find((b) => b.opened);
   const rest = books.filter((b) => b !== current);
   const pct = (b: Item) => Math.round((b.fraction ?? 0) * 100);
-  const addButton = "press inline-flex h-11 items-center gap-2 rounded-lg bg-ink pr-5 pl-4 text-[15px] font-semibold text-page";
+  const addButton = "press inline-flex h-11 items-center gap-2 rounded-full bg-ink pr-5 pl-4 text-[15px] font-semibold text-page";
 
   return (
     <div
@@ -125,7 +125,7 @@ export function Library({ books }: { books: Item[] }) {
                 <Progress share={pct(current)} className="flex-1 md:max-w-[320px]" />
                 <span className="text-[14px] tabular-nums">{pct(current)}%</span>
               </span>
-              <span className="mt-8 hidden h-11 items-center self-start rounded-lg bg-ink px-5 text-[15px] font-semibold text-page md:inline-flex">Continue reading</span>
+              <span className="mt-8 hidden h-11 items-center self-start rounded-full bg-ink px-5 text-[15px] font-semibold text-page md:inline-flex">Continue reading</span>
             </span>
           </Link>
           <Bin book={current} onClick={() => setDoomed(current)} className="absolute right-1.5 bottom-1.5 md:right-4 md:bottom-4" />
@@ -157,8 +157,8 @@ export function Library({ books }: { books: Item[] }) {
           <DialogTitle className="mt-1 font-sans text-[19px] leading-6 font-semibold">Remove this book?</DialogTitle>
           <DialogDescription className="mt-2 text-[15px] leading-[22px] text-ink">“{doomed?.title}” and your place in it will be deleted from your account. Words you saved from it stay in your list.</DialogDescription>
           <div className="mt-6 grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setDoomed(null)} className="press h-11 rounded-lg border-(length:--stroke) border-ink text-[15px] font-semibold">Keep it</button>
-            <button type="button" disabled={pending} onClick={remove} className="press h-11 rounded-lg bg-destructive text-[15px] font-semibold text-page disabled:opacity-50">Remove</button>
+            <button type="button" onClick={() => setDoomed(null)} className="press h-11 rounded-full border-(length:--stroke) border-ink text-[15px] font-semibold">Keep it</button>
+            <button type="button" disabled={pending} onClick={remove} className="press h-11 rounded-full bg-destructive text-[15px] font-semibold text-page disabled:opacity-50">Remove</button>
           </div>
         </DialogContent>
       </Dialog>

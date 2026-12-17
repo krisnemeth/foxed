@@ -13,7 +13,7 @@ export function SayButton({ text, lang, label = `Hear ${text}`, className }: { t
     speak(text, lang).catch((e: Error) => toast.error(e.message)).finally(() => setOn((n) => n - 1));
   };
   return (
-    <button type="button" aria-label={label} onClick={say} className={cn("press grid size-11 shrink-0 place-items-center rounded-lg", className)}>
+    <button type="button" aria-label={label} onClick={say} className={cn("press grid size-11 shrink-0 place-items-center rounded-full", className)}>
       <Volume2 className={cn("size-5", on > 0 && "animate-pulse")} strokeWidth={on > 0 ? 2.5 : 1.75} />
     </button>
   );

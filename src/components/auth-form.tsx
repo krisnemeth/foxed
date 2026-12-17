@@ -8,7 +8,7 @@ import { authClient } from "@/lib/auth-client";
 type View = "sign-in" | "sign-up" | "forgot-password";
 const COPY = {
   "sign-in": { title: "Welcome back", action: "Sign in", colour: "noun", hu: "Olvassunk!", en: "Let's read!" },
-  "sign-up": { title: "Start your library", action: "Create account", colour: "other", hu: "Jó olvasást!", en: "Enjoy your reading!" },
+  "sign-up": { title: "Start learning", action: "Create account", colour: "other", hu: "Jó olvasást!", en: "Enjoy your reading!" },
   "forgot-password": { title: "Reset your password", action: "Email me a code", colour: "adj", hu: "Semmi baj.", en: "No harm done." },
 } as const;
 
@@ -68,7 +68,7 @@ export function AuthForm({ view }: { view: View }) {
                 autoComplete={view === "sign-in" ? "current-password" : "new-password"} hint={view === "sign-in" ? undefined : "At least 8 characters."} />
             )}
             {error && <p role="alert" className="rounded-lg border-(length:--stroke) border-destructive px-3.5 py-2.5 text-[15px] leading-[21px] text-destructive">{error}</p>}
-            <button disabled={busy} className="press h-12 w-full rounded-lg bg-ink text-[16px] font-semibold text-page disabled:opacity-60">{sentTo ? "Set new password" : copy.action}</button>
+            <button disabled={busy} className="press h-12 w-full rounded-full bg-ink text-[16px] font-semibold text-page disabled:opacity-60">{sentTo ? "Set new password" : copy.action}</button>
           </form>
           <div className="mt-6 flex flex-wrap justify-between gap-x-6 text-[15px]">
             {view !== "sign-in" && <Link className="inline-flex min-h-11 items-center underline underline-offset-3" href="/auth/sign-in">Sign in instead</Link>}
