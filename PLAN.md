@@ -45,13 +45,15 @@ Not tried on a real iPhone or iPad yet.
 - A sitting counts while a book is open and on screen. On a computer the window must be in use, and five minutes without touching anything stops it (a web page can't see the screen dim). A break under ten minutes carries on the same sitting.
 - Saved per book and reading day (from 03:00) in `reading_sessions`. Next: reading stats outside the book.
 
-## Emblems
-The swallow stands beside the brand name in every theme; Tarot has the sun instead. Both are in `public/emblems.svg`, from Vecteezy.
-Free licence: the credit in the footer must stay. Its terms contradict themselves on use in a logo, so get a Pro licence or a drawing of our own before the app is ever sold or trademarked.
-Downloaded and not used yet: a candle (Dark Academia), a shape pack (Micrographics), a plain open book.
+## Brand
+- **Foxed** (decided 17 December). Foxing is the brown spotting on old pages, and the fox is the app's sign. The name isn't tied to Hungarian, so other languages can follow.
+- The fox is our own drawing (`src/lib/fox.ts`): the pale half of its face is an open book. Same shapes for the app icon and beside the name, where it takes each theme's colours.
+- Storage keys keep the old `marginalia-` prefix, so nobody loses their theme or downloaded books.
+- The swallow and the sun (Vecteezy) are out of the app and kept in `art/emblems.svg`. If either returns, so must the credit in the footer.
+- Address: foxed.vercel.app. The old marginalia-reader.vercel.app keeps working, so nobody is cut off. Pushing does not deploy: run `pnpm dlx vercel deploy --prod`.
+- Downloaded and not used yet: a candle (Dark Academia), a shape pack (Micrographics), a plain open book.
 
 ## Waiting for a decision
-- App name. The site stays "Marginalia" until one is chosen; "Bookgloss" was only a placeholder. Rejected: Marginalia (taken by another app) and the list of 17 December (Glosswing, Folilark, Wordsill, Paperwren, Thumbleaf...). Next: names the user loves, to work from their feel.
 - New name for Colorsoft: Paintbox, Crayon, Sunday Comics.
 - Default theme and font pair (/lab).
 
@@ -74,6 +76,7 @@ It is kept on the branch `desk-lab`, at /lab/desk. Next: take the themes one at 
 - Dusk: a moon that follows the real moon's phase.
 
 ### Not built yet
+- More language pairs than Hungarian to English. The dictionary, the word endings, the voice and the wording on the site all assume Hungarian today.
 - Paintbox (Colorsoft): the desk takes its colour from the last book's cover.
 - Night: no objects at all, it is for reading in bed.
 - Library as home: the current book on the table, large and slightly open; the others on a shelf below it. A phone shows the table, a computer shows the room.
