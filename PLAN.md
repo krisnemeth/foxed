@@ -1,0 +1,71 @@
+# Plan and ideas
+
+Nothing gets scrapped: an idea that isn't built moves to "Ideas to weigh", with a note on why it waits.
+Two rules from the start: the project stays free (no paid services, no AI), and personality must never turn into gimmick.
+
+## Words we use
+- **Word card**: what opens when a word is held (it used to be the speech bubble).
+- **Book mode**: two facing pages lying on a desk. **Desk**: the background around the book.
+- **Scribble**: a translation written by hand in the margin.
+- **Learning center**: the Words page, reached from home. Keeps every saved word.
+
+## Decided
+### Layouts
+| Screen | Book | Menu | Saved words |
+|---|---|---|---|
+| iPhone, any iPad upright | one page; scroll is an option | pill at the bottom | sheet |
+| iPad mini and 11", sideways | two pages, page-turn only, follows the finger | pill at the bottom | panel sliding in from the right |
+| iPad 13" sideways, computers | the same open book, centred | left sidebar with the brand name | right sidebar |
+
+- On large screens the book stays the same size and the desk around it grows: a wider view of the theme.
+- Both sidebars collapse. One open: the book moves aside. Both open: they lie over the book and everything behind is blurred.
+- Word card: fixed at the bottom in place of the pill on phones and upright iPads; beside the word in book mode.
+
+### Scribbles (a setting, book mode only)
+- Saving a word also writes its translation in the outer margin, level with the word, tilted a little either way.
+- A slightly messy underline runs from the word to the note.
+- Pencil (Gaegu) and pen (Patrick Hand). Readable before pretty, nothing too cursive.
+- The right sidebar is off while scribbles are on; the words are still in the learning center. The book does not move aside.
+
+### Themes
+- Highlighters keep their order in every theme (blue noun, orange verb, pink adjective, yellow rest) and only shift in hue.
+- Added: Tarot, Light Academia, Dark Academia. Tarot is drawn fresh in the style of the 1909 deck and called only "Tarot".
+- Colorsoft needs a new name (it is a Kindle product name).
+
+## Built (17 December)
+Word card, book mode, both sidebars, slide-in words panel, margin notes, the three themes.
+A turning page hangs over the edge of the book. A tap beside the book opens the menu.
+Not tried on a real iPhone or iPad yet.
+
+## Waiting for a decision
+- App name. The site stays "Marginalia" until one is chosen; "Bookgloss" was only a placeholder. Rejected: Marginalia (taken by another app) and the list of 17 December (Glosswing, Folilark, Wordsill, Paperwren, Thumbleaf...). Next: names the user loves, to work from their feel.
+- New name for Colorsoft: Paintbox, Crayon, Sunday Comics.
+- Default theme and font pair (/lab).
+
+## The desk lab, set aside
+The first try (an object, a surface and an emblem per theme, and the library as a table with a shelf) did not convince.
+It is kept on the branch `desk-lab`, at /lab/desk. Next: take the themes one at a time and craft each properly.
+
+## Ideas to weigh
+### Objects on the desk (first versions on the branch `desk-lab`)
+- Green-glass library reading lamp.
+- Tattoo: a swallow beside the brand name, carrying a banner with today's word count.
+- Dark Academia: a candle that burns down as the book nears its end.
+- Light Academia: learned words become pressed flowers or ferns.
+- Tarot: a sun with a face.
+- Micrographics: cutting mat, and a steel rule that measures progress.
+- Colorsoft: a paint box with the four highlighters.
+- An emblem beside the brand name for every theme.
+- Desk surfaces: flash sheet, night sky, linen, walnut, evening sky.
+- Library as a table with a shelf below; Tarot books as numbered cards.
+- Dusk: a moon that follows the real moon's phase.
+
+### Not built yet
+- Paintbox (Colorsoft): the desk takes its colour from the last book's cover.
+- Night: no objects at all, it is for reading in bed.
+- Library as home: the current book on the table, large and slightly open; the others on a shelf below it. A phone shows the table, a computer shows the room.
+- "Each theme is a room", in full. Set aside for now in favour of a few things around the book.
+- More handwriting fonts: Mynerve, Kalam, Nanum Pen Script, Handlee.
+- Hairline figures elsewhere (index cards, loupe, stack and question mark are in).
+- Holding one word of an expression could offer the whole expression.
+- Whole sentences: dropped, because good ones need a paid translator.

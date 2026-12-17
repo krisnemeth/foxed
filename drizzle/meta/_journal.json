@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797443202410,
+      "tag": "0000_rainy_peter_parker",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797447223482,
+      "tag": "0001_bookmarks",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797450969030,
+      "tag": "0002_dict_source",
+      "breakpoints": true
+    }
+  ]
+}

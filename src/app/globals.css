@@ -1,26 +1,200 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is([data-theme="dusk"] *, [data-theme="night"] *, [data-theme="dark"] *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--text), system-ui, sans-serif;
+  --font-display: var(--display), Georgia, serif;
+  --font-heading: var(--display), Georgia, serif;
+
+  --color-page: var(--page);
+  --color-desk: var(--desk);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-noun: var(--noun);
+  --color-verb: var(--verb);
+  --color-adj: var(--adj);
+  --color-other: var(--other);
+
+  /* shadcn tokens, all pointed at the paper palette */
+  --color-background: var(--desk);
+  --color-foreground: var(--ink);
+  --color-card: var(--page);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--page);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--page);
+  --color-secondary: var(--page);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--line);
+  --color-muted-foreground: var(--soft);
+  --color-accent: var(--other);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--danger);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--ink);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --danger: #a22; --stroke: 1.5px;
+  --fold-under: linear-gradient(90deg, rgb(0 0 0/.34), rgb(0 0 0/.14) 30%, rgb(0 0 0/.04) 65%, transparent);
+  --fold-back: linear-gradient(90deg, rgb(0 0 0/.2), rgb(0 0 0/.07) 10%, rgb(255 255 255/var(--sheen)) 32%, rgb(0 0 0/.07) 68%, transparent);
+  --edge-right: linear-gradient(90deg, rgb(0 0 0/.2), rgb(0 0 0/.06) 40%, transparent);
+  --edge-left: linear-gradient(270deg, rgb(0 0 0/.2), rgb(0 0 0/.06) 40%, transparent);
+  --sheet: inset 0 0 0 1px var(--line);
+  --gutter-left: linear-gradient(90deg, rgb(0 0 0/.09), rgb(0 0 0/.03) 35%, transparent);
+  --gutter-right: linear-gradient(270deg, rgb(0 0 0/.09), rgb(0 0 0/.03) 35%, transparent);
+}
+
+/* The menu on a phone: the theme's own black. Colour only marks the key that was tapped. */
+.bar { background: var(--bar); color: var(--bar-ink); box-shadow: 0 6px 22px rgb(0 0 0/.18); }
+
+/* Hairline's line figures, drawn in the theme's own paper and ink. */
+.figure { --hairline-plate: var(--page); --hairline-hi: var(--ink); --hairline-edge: var(--ink); --hairline-mid: var(--soft); --hairline-lo: var(--line); --hairline-stroke: 1.2; }
+[data-theme="tattoo"] .figure { --hairline-stroke: 1.8; }
+[data-theme="micro"] .figure { --hairline-stroke: .9; }
+
+/* While a book is open the sheet of paper is the whole screen, status bar included. */
+html[data-surface="page"], html[data-surface="page"] body { background: var(--page); }
+
+.glass { height: calc(env(safe-area-inset-top) + 26px); }
+.glass.bottom-0 { height: calc(env(safe-area-inset-bottom) + 72px); }
+[data-chrome] .glass.top-0 { height: calc(max(env(safe-area-inset-top), 10px) + 78px); }
+[data-chrome] .glass.bottom-0 { height: 190px; }
+@media (prefers-reduced-transparency: reduce) { .glass > i { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
+
+/*
+ * Tattoo: flash-sheet colours inside heavy outlines, with a fine second line, and every
+ * shadow laid in as dots. The dots are real ones, scattered by scripts/stipple.py.
+ */
+[data-theme="tattoo"] {
+  --danger: #922; --stroke: 2.5px;
+  --fold-under: linear-gradient(90deg, var(--ink) 2px, transparent 2px), url(/stipple/right.png) 0 0/96px 240px repeat-y;
+  --fold-back: linear-gradient(90deg, var(--ink) 2.5px, transparent 2.5px, transparent 6px, var(--ink) 6px, var(--ink) 7px, transparent 7px), url(/stipple/right.png) 7px 0/96px 240px repeat-y;
+  --edge-right: linear-gradient(90deg, var(--ink) 2px, transparent 2px), url(/stipple/right.png) 0 0/96px 240px repeat-y;
+  --edge-left: linear-gradient(270deg, var(--ink) 2px, transparent 2px), url(/stipple/left.png) 100% 0/96px 240px repeat-y;
+  --sheet: inset 0 0 0 2px var(--ink);
+  --gutter-left: url(/stipple/right.png) -52px 0/96px 240px repeat-y;
+  --gutter-right: url(/stipple/left.png) calc(100% + 52px) 0/96px 240px repeat-y;
+  --word-line: inset 0 -2px 0 var(--ink);
+}
+html[data-theme="tattoo"] .round:not(.bg-ink):not([data-theme]), [data-theme="tattoo"].round { background-image: url(/stipple/up-small.png); background-size: 240px 24px; background-repeat: repeat-x; background-position: 0 calc(100% + 9px); }
+html[data-theme="tattoo"] .framed { position: relative; }
+html[data-theme="tattoo"] .framed::after { content: ""; position: absolute; inset: 3px; border: 1px solid var(--ink); --in: calc(var(--radius-4xl, 2rem) - var(--stroke) - 3px); border-radius: var(--in) var(--in) var(--foot-in, var(--in)) var(--foot-in, var(--in)); pointer-events: none; z-index: 20; opacity: .75; }
+html[data-theme="tattoo"] .cast::before { content: ""; position: absolute; z-index: -1; left: 22px; right: 22px; bottom: calc(100% - 2px); height: 30px; background: url(/stipple/up-small.png) 0 100%/240px 24px repeat-x; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); pointer-events: none; }
+html[data-theme="tattoo"] .key { color: var(--ink); background: var(--other) url(/stipple/up-small.png) 0 calc(100% + 9px)/240px 24px repeat-x; border: var(--stroke) solid var(--ink); }
+html[data-theme="tattoo"] .key:nth-child(1) { background-color: var(--verb); }
+html[data-theme="tattoo"] .key:nth-child(3) { background-color: var(--other); }
+html[data-theme="tattoo"] .seg { border: 1.5px solid var(--ink); background-image: url(/stipple/up-small.png); background-size: 240px 24px; background-repeat: repeat-x; background-position: 0 calc(100% + 18px); }
+html[data-theme="tattoo"] .marked { box-shadow: var(--word-line); }
+/*
+ * Micrographics: the small print of technical drawings. One-pixel lines, rulers along the edges, register
+ * crosses in the page's margins, and labels in capitals. Only real figures get a label; nothing is there to look busy.
+ */
+[data-theme="micro"] {
+  --danger: #c20; --stroke: 1px; --fine: color-mix(in srgb, var(--ink) 55%, transparent);
+  --fold-under: linear-gradient(90deg, var(--fine) 0px 1px, transparent 1px 3px, var(--fine) 3px 4px, transparent 4px 7px, var(--fine) 7px 8px, transparent 8px 12px, var(--fine) 12px 13px, transparent 13px 18px, var(--fine) 18px 19px, transparent 19px 25px, var(--fine) 25px 26px, transparent 26px 33px, var(--fine) 33px 34px, transparent 34px);
+  --fold-back: linear-gradient(90deg, var(--ink) 1px, transparent 1px 4px, var(--fine) 4px 5px, transparent 5px);
+  --edge-right: linear-gradient(90deg, var(--fine) 0px 1px, transparent 1px 3px, var(--fine) 3px 4px, transparent 4px 7px, var(--fine) 7px 8px, transparent 8px 12px, var(--fine) 12px 13px, transparent 13px 18px, var(--fine) 18px 19px, transparent 19px 25px, var(--fine) 25px 26px, transparent 26px 33px, var(--fine) 33px 34px, transparent 34px);
+  --edge-left: linear-gradient(270deg, var(--fine) 0px 1px, transparent 1px 3px, var(--fine) 3px 4px, transparent 4px 7px, var(--fine) 7px 8px, transparent 8px 12px, var(--fine) 12px 13px, transparent 13px 18px, var(--fine) 18px 19px, transparent 19px 25px, var(--fine) 25px 26px, transparent 26px 33px, var(--fine) 33px 34px, transparent 34px);
+  --gutter-left: linear-gradient(90deg, var(--fine) 1px, transparent 1px 5px, var(--line) 5px 6px, transparent 6px);
+  --gutter-right: linear-gradient(270deg, var(--fine) 1px, transparent 1px 5px, var(--line) 5px 6px, transparent 6px);
+  --paper: linear-gradient(var(--fine), var(--fine)) 5px 30px/9px 1px no-repeat,
+    linear-gradient(var(--fine), var(--fine)) 9px 26px/1px 9px no-repeat,
+    linear-gradient(var(--fine), var(--fine)) calc(100% - 5px) 30px/9px 1px no-repeat,
+    linear-gradient(var(--fine), var(--fine)) calc(100% - 9px) 26px/1px 9px no-repeat,
+    linear-gradient(var(--fine), var(--fine)) 5px calc(100% - 58px)/9px 1px no-repeat,
+    linear-gradient(var(--fine), var(--fine)) 9px calc(100% - 62px)/1px 9px no-repeat,
+    linear-gradient(var(--fine), var(--fine)) calc(100% - 5px) calc(100% - 58px)/9px 1px no-repeat,
+    linear-gradient(var(--fine), var(--fine)) calc(100% - 9px) calc(100% - 62px)/1px 9px no-repeat, var(--page);
+  --word-line: inset 0 -1px 0 var(--ink);
+  --ruler-x: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 6px);
+  --ruler-y: repeating-linear-gradient(currentColor 0 1px, transparent 1px 6px);
+  --ruler-y5: repeating-linear-gradient(currentColor 0 1px, transparent 1px 30px);
+}
+html[data-theme="micro"] .tag { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+html[data-theme="micro"] .marked { box-shadow: var(--word-line); }
+html[data-theme="micro"] .framed { position: relative; }
+html[data-theme="micro"] .framed::after { content: ""; position: absolute; left: 0; top: 36px; bottom: 36px; width: 7px; pointer-events: none; z-index: 20; color: var(--fine); background: var(--ruler-y) 0 0/4px 100% no-repeat, var(--ruler-y5) 0 0/7px 100% no-repeat; }
+html[data-theme="micro"] .bar::before { content: ""; position: absolute; left: 34px; right: 34px; top: 0; height: 3px; pointer-events: none; opacity: .6; background: var(--ruler-x); }
+html[data-theme="micro"] .track { background: var(--ruler-x); color: var(--fine); }
+/* Tarot: a card's double frame around flat colour, after the printed decks of 1909. */
+[data-theme="tarot"] { --danger: #b22; --stroke: 2px; --word-line: inset 0 -1.5px 0 var(--ink); }
+html[data-theme="tarot"] .framed { position: relative; }
+html[data-theme="tarot"] .framed::after { content: ""; position: absolute; inset: 4px; border: 1px solid var(--ink); --in: calc(var(--radius-4xl, 2rem) - var(--stroke) - 4px); border-radius: var(--in) var(--in) var(--foot-in, var(--in)) var(--foot-in, var(--in)); pointer-events: none; z-index: 20; }
+html[data-theme="tarot"] .marked { box-shadow: var(--word-line); }
+[data-theme="dusk"], [data-theme="night"], [data-theme="dark"] { --danger: #f87; }
+
+[data-theme="dark"] { --cover: #622; }
+[data-theme="dusk"] { --cover: #336; }
+[data-theme="night"] { --cover: #222; }
+
+/* The open book on the desk: a hard cover just showing, and the edges of the pages under these two. */
+.book::before { content: ""; position: absolute; inset: -7px -13px; border-radius: 10px; background: var(--cover, var(--bar)); box-shadow: 0 18px 44px rgb(0 0 0/.22), 0 3px 8px rgb(0 0 0/.16); }
+.book > div { box-shadow: -2px 0 0 var(--page), -3px 0 0 var(--line), -5px 0 0 var(--page), -6px 0 0 var(--line), 2px 0 0 var(--page), 3px 0 0 var(--line), 5px 0 0 var(--page), 6px 0 0 var(--line); }
+/* A turning page hangs over the cover and the desk. */
+.book:has([data-lifted]) { z-index: 10; }
+.book:has([data-lifted]) > div { overflow: visible; }
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--desk);
   }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-synthesis-weight: none;
+    min-height: 100dvh;
+  }
+  button, a, [role="button"] { touch-action: manipulation; }
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+  ::selection { background: var(--other); color: var(--ink); }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility display {
+  font-family: var(--display), Georgia, serif;
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: var(--display-leading);
+  text-wrap: balance;
+}
+
+/* Highlighter stroke behind a word, the way Kindle paints it: flat, no gradient. */
+@utility marked {
+  border-radius: 0.12em;
+  padding-inline: 0.08em;
+  margin-inline: -0.08em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/*
+ * Nested corners: outer radius = padding + inner radius. `rim-4` is a padding that counts the border in,
+ * so 16 from the outer edge whatever the line's weight, and rounded-4xl = rim-4 + rounded-2xl holds exactly.
+ */
+@utility rim-* { padding: calc(--spacing(--value(number)) - var(--stroke)); }
+
+@utility pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+@utility pt-safe { padding-top: env(safe-area-inset-top); }
+@utility press {
+  transition: transform 120ms ease-out, background-color 120ms ease-out, opacity 120ms ease-out;
+  &:active { transform: scale(0.97); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
