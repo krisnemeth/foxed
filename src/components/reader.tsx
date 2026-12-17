@@ -381,7 +381,7 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
 
       {scan && book && <ScanOffer id={meta.id} book={book} fraction={place.fraction} onLater={() => setScan(false)} />}
       {/* Outside the book, so it also darkens the cards that open over it on a desk. */}
-      {dim > 0 && createPortal(<div aria-hidden className="pointer-events-none fixed inset-0 z-[100] bg-black" style={{ opacity: dim }} />, document.body)}
+      {dim > 0 && createPortal(<div aria-hidden className="pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),4px)] bottom-0 z-[100] bg-black pointer-fine:top-0" style={{ opacity: dim }} />, document.body)}
     </main>
     </BarContext>
   );

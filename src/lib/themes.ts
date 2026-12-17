@@ -60,6 +60,16 @@ export function applyTheme(id: string, surface: "desk" | "page" = "desk", dim = 
   // On an iPad the menu is a bar of page colour across the top.
   const bar = document.querySelector<HTMLElement>("[data-top-bar]")?.offsetHeight;
   const colour = dimmed(t[bar ? "page" : surface], dim);
+  // The page itself covers these two, so they only ever show beside it: in the status bar.
+  for (const el of [root, document.body]) el.style.backgroundColor = dim ? colour : "";
+  paintTop(colour);
+  // While the brightness is being dragged iOS misses most of the steps, often the last one too. Say it again once it rests.
+  clearTimeout(settled);
+  settled = window.setTimeout(() => paintTop(colour), 400);
+}
+
+let settled = 0;
+function paintTop(colour: string) {
   // iOS can miss a changed value. It does notice a tag, or a strip, that wasn't there before.
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
   document.head.append(Object.assign(document.createElement("meta"), { name: "theme-color", content: colour }));
