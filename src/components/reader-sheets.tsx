@@ -1,9 +1,8 @@
 "use client";
-import { Loader, Search, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Sheet } from "@/components/ui/sheet";
 import type { Book, TocItem } from "@/reader/epub";
-import { search, type Match } from "@/reader/search";
 import type { Count, Locator } from "@/reader/types";
 
 export type Mark = Locator & { id: string; fraction: number; snippet: string };
@@ -73,60 +72,6 @@ export function ContentsSheet({ open, onOpenChange, book, language, position, co
           </ul>
         ) : <Empty>No bookmarks yet. Tap a page, then the ribbon in the corner, to keep your place.</Empty>)}
       </div>
-    </Sheet>
-  );
-}
-
-export function SearchSheet({ open, onOpenChange, book, language, onGo }: Open & { book: Book; language: string; onGo: (m: Match) => void }) {
-  const [query, setQuery] = useState("");
-  const [found, setFound] = useState<{ query: string; matches: Match[] } | null>(null);
-  const q = query.trim();
-
-  useEffect(() => {
-    if (q.length < 2) return;
-    let stop = false;
-    const t = setTimeout(() => void search(book, q, () => stop).then((matches) => { if (!stop) setFound({ query: q, matches }); }), 180);
-    return () => { stop = true; clearTimeout(t); };
-  }, [book, q]);
-
-  const results = q.length >= 2 && found?.query === q ? found.matches : null;
-  return (
-    <Sheet
-      open={open} onOpenChange={onOpenChange} title="Search Book"
-      pinned={
-        <div className="shrink-0 px-4 pb-3">
-          <label className="flex h-12 items-center gap-3 rounded-full border-(length:--stroke) border-ink px-4">
-            <Search className="size-5 shrink-0 text-soft" strokeWidth={1.75} />
-            <input
-              autoFocus value={query} onChange={(e) => setQuery(e.target.value)} lang={language} placeholder="In this book" aria-label="Search in this book"
-              type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false}
-              className="min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-soft [&::-webkit-search-cancel-button]:hidden"
-              onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
-            />
-            {query && <button type="button" aria-label="Clear" onClick={() => setQuery("")} className="press -mr-2 grid size-9 place-items-center text-soft"><X className="size-[18px]" strokeWidth={1.75} /></button>}
-          </label>
-        </div>
-      }
-    >
-      {q.length >= 2 && !results && <div className="grid place-items-center py-14"><Loader className="size-5 animate-spin text-soft" aria-label="Searching" /></div>}
-      {results && !results.length && <Empty>“{q}” isn&apos;t in this book.</Empty>}
-      {!!results?.length && (
-        <div className="px-2">
-          <p className="px-3 pb-1 text-[13px] text-soft" role="status">{results.length === 200 ? "First 200 places" : results.length === 1 ? "1 place" : `${results.length} places`}</p>
-          <ul lang={language} className="divide-y divide-line">
-            {results.map((m) => (
-              <li key={`${m.section}-${m.offset}`}>
-                <button type="button" onClick={() => onGo(m)} className={ROW}>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] leading-[18px] text-soft">{chapterAt(book, m.section)?.label ?? book.title}</span>
-                    <span className="line-clamp-2 font-[family-name:var(--font-literata)] text-[16px] leading-[23px]">{m.before}<mark className="marked bg-other text-ink">{m.hit}</mark>{m.after}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </Sheet>
   );
 }

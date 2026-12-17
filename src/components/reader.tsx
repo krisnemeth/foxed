@@ -2,6 +2,7 @@
 import { X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { fetchBook } from "@/lib/book-client";
@@ -9,17 +10,20 @@ import type { LookupEntry, LookupResult } from "@/lib/dictionary";
 import type { ReaderSettings } from "@/lib/settings";
 import { hush } from "@/lib/speech";
 import { applyTheme } from "@/lib/themes";
+import { timeReading } from "@/lib/reading-timer";
 import { jot } from "@/lib/straight";
 import { useDayStart } from "@/lib/today";
 import { parseEpub, type Book } from "@/reader/epub";
 import type { SavedWord } from "@/reader/section";
-import { sectionText, type Match } from "@/reader/search";
+import { sectionText } from "@/reader/text";
 import type { BookView, Count, Locator, Place } from "@/reader/types";
 import { useBookLayout, GAP, KEYS, SIDE } from "@/lib/use-viewport";
 import { Glass, ReaderChrome, type PanelName } from "./reader-chrome";
 import { CustomiseSheet, ThemesCard } from "./reader-settings";
-import { chapterAt, ContentsSheet, SearchSheet, type Mark } from "./reader-sheets";
+import { chapterAt, ContentsSheet, type Mark } from "./reader-sheets";
 import { DeskButtons, MenuSide, Side, SideHead } from "./reader-sides";
+import { TimeCard } from "./time-card";
+import { BarContext } from "./ui/sheet";
 import { ScanOffer } from "./scan-offer";
 import { savedToday, WordsList, WordsSheet, type DayWord } from "./words-sheet";
 import { sameWord, useBookView } from "./use-book-view";
@@ -65,6 +69,7 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
   }), [settings, layout.open]);
   /** the book with its cover; the cover counts as beside the pages */
   const desk = useRef<HTMLDivElement>(null);
+  const main = useRef<HTMLElement>(null);
   const placeRef = useRef<Locator>(start);
   const cache = useRef(new Map<string, Promise<LookupResult>>());
   const pending = useRef<Place | null>(null);
@@ -121,6 +126,8 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
     onTurn: () => setChrome(false),
     onCount: setCount,
   });
+
+  useEffect(() => (isOpen ? timeReading(meta.id) : undefined), [isOpen, meta.id]);
 
   useEffect(() => { applyTheme(settings.theme, layout.open ? "desk" : "page", dim); }, [settings.theme, dim, layout.open]);
   useEffect(() => () => applyTheme(document.documentElement.dataset.theme ?? "", "desk"), []);
@@ -194,7 +201,6 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
   /* Jumps: every one can be undone with the arrow in the corner. */
   const remember = () => setTrail((t) => [...t.slice(-19), { section: place.section, offset: place.offset }]);
   const go = (to: Parameters<BookView["open"]>[0]) => { remember(); setPanel(null); return view.current?.open(to); };
-  const reveal = (at: Locator, length: number) => { remember(); setPanel(null); setChrome(false); void view.current?.show(at, length); };
   const back = () => {
     const to = trail[trail.length - 1];
     if (!to) return;
@@ -256,7 +262,7 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
     return meta.title;
   }, [book, meta.title]);
 
-  const showRight = right && layout.open && !noted, both = left && showRight && layout.wide;
+  const showRight = right && layout.open && !(noted && layout.wide), both = left && showRight && layout.wide;
   // One sidebar moves the book to the middle of what's left. With notes in the margins it stays put.
   const aside = !layout.wide || noted || both ? 0 : ((left ? 1 : 0) - (showRight ? 1 : 0)) * Math.min((SIDE + 2 * GAP) / 2, (innerWidth - layout.width) / 2 - KEYS);
   /** Beside the book: puts away whatever is open, or brings the menu. */
@@ -267,6 +273,14 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
     else if (layout.wide) { setBare(false); setLeft(true); }
     else setChrome((c) => !c);
   };
+  /** What the bar shows as open, and what its keys do. Read is the page: it puts away whatever lies on it. */
+  const current = panel ?? (showRight ? "words" : null);
+  const pick = (p: PanelName | "read") => {
+    const next = p === "read" || p === current ? null : p;
+    if (!next && !current) return setChrome(false);
+    setRight(next === "words" && layout.open);
+    setPanel(next === "words" && layout.open ? null : next);
+  };
   const list = {
     bookId: meta.id, words, onUndo: store,
     onLearned: (w: DayWord) => drop(w.id, api(`/api/words/${w.id}`, { method: "PATCH", json: { learned: true } })),
@@ -274,7 +288,8 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
   };
 
   return (
-    <main data-chrome={chrome || undefined} data-scroll={scrolling || undefined} className={`reader fixed inset-0 overflow-hidden text-ink ${layout.open ? "bg-desk" : "bg-page"}`} onClick={(e) => { if (e.target === e.currentTarget || e.target === desk.current) tapDesk(); }}>
+    <BarContext value={layout.wide ? null : main}>
+    <main ref={main} data-chrome={chrome || undefined} data-scroll={scrolling || undefined} className={`reader fixed inset-0 overflow-hidden text-ink ${layout.open ? "bg-desk" : "bg-page"}`} onClick={(e) => { if (e.target === e.currentTarget || e.target === desk.current) tapDesk(); }}>
       <div
         ref={desk} className={layout.open ? "book absolute top-1/2 left-1/2 transition-transform duration-[420ms] ease-[cubic-bezier(.2,.85,.25,1)]" : "absolute inset-0"}
         style={layout.open ? { width: layout.width, height: layout.height, transform: `translate(calc(-50% + ${aside}px), -50%)` } : undefined}
@@ -310,15 +325,15 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
           <>
             <DeskButtons
               shown={!bare} left={left} right={showRight} words={noted ? null : words.length} marked={marked.length > 0}
-              onLeft={() => setLeft(true)} onRight={() => setRight(true)} onMark={toggleMark}
+              onLeft={() => setLeft(true)} onRight={() => setRight(true)} onMark={toggleMark} onTime={() => setPanel("time")}
             />
             <p className={`tag pointer-events-none fixed inset-x-0 bottom-[11px] text-center text-[13px] text-soft tabular-nums transition-[opacity,transform] duration-[420ms] ${bare ? "opacity-0" : ""}`} style={{ transform: `translateX(${aside}px)` }}>{position}</p>
           </>
-        ) : <ReaderChrome noWords={noted}
-          shown={chrome && !word} status={status()} position={position}
+        ) : <ReaderChrome
+          shown={(chrome || !!current) && !word} status={status()} position={position}
           value={value} max={paged ? Math.max(1, paged.count.total - 1) : 1} step={paged ? 1 : 0.001}
           marked={marked.length > 0} words={words.length} canReturn={trail.length > 0}
-          onMark={toggleMark} onReturn={back} onScrub={setScrub} onSeek={seek} panel={panel ?? (showRight ? "words" : null)} onPick={(p) => { if (p === "words" && layout.open) setRight(true); else setPanel(p); }}
+          onMark={toggleMark} onReturn={back} onScrub={setScrub} onSeek={seek} panel={current} onPick={pick}
         />}
         </>
       )}
@@ -333,11 +348,11 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
       {book && (
         <>
           <ContentsSheet
-            open={panel === "contents"} onOpenChange={(o) => setPanel(o ? "contents" : null)}
+            open={panel === "contents"} onOpenChange={(o) => setPanel((p) => (o ? "contents" : p === "contents" ? null : p))}
             book={book} language={meta.language} position={paged ? `Page ${position}` : position} count={count} current={chapter} marks={marks}
             onGo={(to) => void go(to)} onUnmark={(id) => void unmark([id])}
           />
-          {!layout.open && <WordsSheet open={panel === "words"} onOpenChange={(o) => setPanel(o ? "words" : null)} {...list} />}
+          {!layout.open && <WordsSheet open={panel === "words"} onOpenChange={(o) => setPanel((p) => (o ? "words" : p === "words" ? null : p))} {...list} />}
           {layout.open && (
             <>
               {/* Both open: nobody is reading now, so the book steps back. On an 11" iPad the panel lies over the page. */}
@@ -349,23 +364,25 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
                   value={value} max={paged ? Math.max(1, paged.count.total - 1) : 1} step={paged ? 1 : 0.001} onScrub={setScrub} onSeek={seek}
                 />
               )}
-              <Side side="right" open={showRight} label="Words" width={layout.wide ? SIDE : 320}>
+              <Side side="right" open={showRight} label="Learn" width={layout.wide ? SIDE : 320}>
                 <SideHead side="right" onClose={() => setRight(false)}>
-                  <p className="text-[17px] leading-[22px] font-semibold tracking-[-0.01em]">Words</p>
+                  <p className="text-[17px] leading-[22px] font-semibold tracking-[-0.01em]">Learn</p>
                   {words.length > 0 && <p className="text-[13px] leading-[18px] text-soft tabular-nums">{savedToday(words)}</p>}
                 </SideHead>
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-5"><WordsList {...list} /></div>
               </Side>
             </>
           )}
-          <SearchSheet open={panel === "search"} onOpenChange={(o) => setPanel(o ? "search" : null)} book={book} language={meta.language} onGo={(m: Match) => reveal(m, m.length)} />
         </>
       )}
-      <ThemesCard book={layout.open} open={panel === "themes"} onOpenChange={(o) => setPanel(o ? "themes" : null)} value={settings} onChange={change} dim={dim} onDim={changeDim} onCustomise={() => setPanel("customise")} />
-      <CustomiseSheet open={panel === "customise"} onOpenChange={(o) => setPanel(o ? "customise" : null)} value={settings} onChange={change} sample={sample} language={meta.language} />
+      <ThemesCard book={layout.open} open={panel === "themes"} onOpenChange={(o) => setPanel((p) => (o ? "themes" : p === "themes" ? null : p))} value={settings} onChange={change} dim={dim} onDim={changeDim} onCustomise={() => setPanel("customise")} />
+      <TimeCard open={panel === "time"} onOpenChange={(o) => setPanel((p) => (o ? "time" : p === "time" ? null : p))} goal={settings.goal} onGoal={(goal) => change({ ...settings, goal })} />
+      <CustomiseSheet open={panel === "customise"} onOpenChange={(o) => setPanel((p) => (o ? "customise" : p === "customise" ? null : p))} value={settings} onChange={change} sample={sample} language={meta.language} />
 
       {scan && book && <ScanOffer id={meta.id} book={book} fraction={place.fraction} onLater={() => setScan(false)} />}
-      {dim > 0 && <div aria-hidden className="pointer-events-none fixed inset-0 z-[100] bg-black" style={{ opacity: dim }} />}
+      {/* Outside the book, so it also darkens the cards that open over it on a desk. */}
+      {dim > 0 && createPortal(<div aria-hidden className="pointer-events-none fixed inset-0 z-[100] bg-black" style={{ opacity: dim }} />, document.body)}
     </main>
+    </BarContext>
   );
 }

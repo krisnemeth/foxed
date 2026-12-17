@@ -3,7 +3,7 @@ import type { ReaderSettings, Turn } from "@/lib/settings";
 import type { WordClass } from "@/lib/word-class";
 import { drawCurl, type Leaf } from "./curl";
 import { column, Face, type PageLayout } from "./face";
-import { firstOffset, rangeAt, rangeOver, savedIndex, sizedFor, textNodes, selectAt, type Saved, type SavedWord, type Selection } from "./section";
+import { firstOffset, rangeAt, savedIndex, sizedFor, textNodes, selectAt, type Saved, type SavedWord, type Selection } from "./section";
 import { atFraction, fractionOf, type BookView, type Locator, type ViewOptions } from "./types";
 
 type Pos = { section: number; page: number };
@@ -250,14 +250,6 @@ export class PagedView implements BookView {
     this.report();
     this.neighbours();
     void this.count();
-  }
-
-  async show(at: Locator, length: number) {
-    await this.open(at);
-    for (const f of this.cur.faces) {
-      const range = f.flow && rangeOver(f.flow, at.offset, length), rect = range?.getClientRects()[0];
-      if (range && rect && f.pageOf(rect) === f.page) { this.wordOpen = true; return f.mark(range, "other"); }
-    }
   }
 
   private async relayout() {

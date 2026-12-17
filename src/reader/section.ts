@@ -87,14 +87,6 @@ export function firstOffset(flow: HTMLElement, visible: (rect: DOMRect) => boole
   return offset + a;
 }
 
-/** The range covering `length` characters from an offset. */
-export function rangeOver(flow: HTMLElement, offset: number, length: number): Range | null {
-  const start = rangeAt(flow, offset), end = rangeAt(flow, offset + Math.max(1, length) - 1);
-  if (!start || !end) return null;
-  start.setEnd(end.endContainer, end.endOffset);
-  return start;
-}
-
 export function rangeAt(flow: HTMLElement, offset: number): Range | null {
   let left = offset;
   const nodes = textNodes(flow);

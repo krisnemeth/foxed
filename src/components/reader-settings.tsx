@@ -131,17 +131,13 @@ const shown = (key: (typeof SLIDERS)[number]["key"], v: number) => {
   return `${v < 0 ? "−" : ""}${Number(Math.abs(v * 100).toFixed(1))}%`;
 };
 
-/** Works on a copy: the tick keeps it, the cross leaves everything as it was. */
+/** Works on a copy: the tick keeps it, the cross or a swipe leaves everything as it was. */
 export function CustomiseSheet({ open, onOpenChange, value, onChange, sample, language }: Open & Props & { sample: () => Promise<string>; language: string }) {
-  return (
-    <CustomiseBody key={String(open)} open={open} onOpenChange={onOpenChange} value={value} onChange={onChange} sample={sample} language={language} />
-  );
-}
-
-function CustomiseBody({ open, onOpenChange, value, onChange, sample, language }: Open & Props & { sample: () => Promise<string>; language: string }) {
   const [s, setDraft] = useState(value);
-  const [fonts] = useState(() => (typeof document === "undefined" ? READER_FONTS : availableFonts()));
   const [picking, setPicking] = useState(false);
+  const [was, setWas] = useState(open);
+  if (open !== was) { setWas(open); if (open) { setDraft(value); setPicking(false); } }
+  const [fonts] = useState(() => (typeof document === "undefined" ? READER_FONTS : availableFonts()));
   const [text, setText] = useState("");
   const uid = useId();
   const set = <K extends keyof ReaderSettings>(k: K, v: ReaderSettings[K]) => setDraft({ ...s, [k]: v });
@@ -216,7 +212,7 @@ function CustomiseBody({ open, onOpenChange, value, onChange, sample, language }
             {toggle("showSaved", "Highlight saved words")}
           </Group>
           <div className="px-4 pt-6">
-            <button type="button" onClick={() => setDraft({ ...DEFAULT_SETTINGS, theme: s.theme, altTheme: s.altTheme, turn: s.turn })}
+            <button type="button" onClick={() => setDraft({ ...DEFAULT_SETTINGS, theme: s.theme, altTheme: s.altTheme, turn: s.turn, notes: s.notes, goal: s.goal })}
               className="round press h-12 w-full rounded-full border-(length:--stroke) border-ink text-[16px] text-(--danger)">Reset Theme</button>
           </div>
         </>

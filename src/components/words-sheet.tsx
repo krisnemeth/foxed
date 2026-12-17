@@ -28,6 +28,7 @@ function Row({ word: w, here, open, expanded, onOpen, onExpand, onLearned, onDel
   const x = useMotionValue(0);
   // The word itself stays where it is, so it can still be read while the row slides off the buttons.
   const stay = useTransform(x, (v) => -v);
+  const under = useTransform(x, (v) => (v < -0.5 ? 1 : 0));
   const still = useReducedMotion();
   const dragged = useRef(false);
   const settle = (to: number, velocity = 0) => animate(x, to, still ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.32, velocity });
@@ -57,12 +58,12 @@ function Row({ word: w, here, open, expanded, onOpen, onExpand, onLearned, onDel
     <li>
       <div className="relative overflow-hidden">
       {/* Reachable by keyboard and VoiceOver too: landing on one slides the row open. */}
-      <div className="absolute inset-y-0 right-0 flex" onFocus={() => onOpen(true)}>
+      <motion.div style={{ opacity: under }} className="absolute inset-y-0 right-0 flex" onFocus={() => onOpen(true)}>
         <button type="button" onClick={onLearned} aria-label={`I know ${w.lemma}`} className={`${action} bg-ink text-page`}><Check className="size-6" strokeWidth={2.25} /></button>
         <button type="button" onClick={onDelete} aria-label={`Delete ${w.lemma}`} className={`${action} bg-[var(--danger)] text-white`}><Trash2 className="size-[21px]" strokeWidth={1.75} /></button>
-      </div>
+      </motion.div>
       <motion.div
-        drag="x" dragDirectionLock dragConstraints={{ left: -REACH, right: 0 }} dragElastic={{ left: 0.18, right: 0 }} dragMomentum={false}
+        data-base-ui-swipe-ignore="x" drag="x" dragDirectionLock dragConstraints={{ left: -REACH, right: 0 }} dragElastic={{ left: 0.18, right: 0 }} dragMomentum={false}
         style={{ x, touchAction: "pan-y" }} onDragStart={() => { dragged.current = true; }} onDragEnd={end}
         onClickCapture={(e) => {
           // The end of a slide is not a tap, and a tap on an open row only closes it.
@@ -136,7 +137,7 @@ export function WordsList({ bookId, words, onLearned, onDelete, onUndo }: ListPr
           </ul>
         ) : !gone && <Empty>No words yet today. Hold a word on the page, then tap Save.</Empty>}
         {gone && (
-          <div role="status" className="sticky bottom-[max(8px,env(safe-area-inset-bottom))] z-10 mt-3 flex min-h-12 items-center gap-3 rounded-xl bg-other py-1 pr-1 pl-4 text-[15px] leading-5">
+          <div role="status" className="sticky bottom-[var(--foot,max(8px,env(safe-area-inset-bottom)))] z-10 mt-3 flex min-h-12 items-center gap-3 rounded-xl bg-other py-1 pr-1 pl-4 text-[15px] leading-5">
             <span className="min-w-0 flex-1 break-words">{gone.how}: <span lang={gone.word.language} className="font-[family-name:var(--font-literata)] font-medium">{gone.word.lemma}</span></span>
             <button type="button" onClick={undo} className="press h-11 rounded-lg px-4 font-semibold">Undo</button>
           </div>
@@ -153,5 +154,5 @@ export const savedToday = (words: DayWord[]) => (words.length ? `${words.length}
 
 /** The same list on a phone, or an iPad held upright. */
 export function WordsSheet({ open, onOpenChange, ...list }: Open & ListProps) {
-  return <Sheet open={open} onOpenChange={onOpenChange} title="Words" subtitle={savedToday(list.words)}><WordsList {...list} /></Sheet>;
+  return <Sheet open={open} onOpenChange={onOpenChange} title="Learn" subtitle={savedToday(list.words)}><WordsList {...list} /></Sheet>;
 }

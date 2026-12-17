@@ -1,20 +1,50 @@
 "use client";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
-import { Bookmark, Ellipsis, Languages, Search, TableOfContents, Undo2, X } from "lucide-react";
+import { Bookmark, Clock, Ellipsis, TableOfContents, Undo2, X } from "lucide-react";
 import Link from "next/link";
-import { PILL_BAR, PILL_KEY } from "@/lib/pill";
+import type { CSSProperties } from "react";
+import { useSitting } from "@/lib/reading-timer";
 import { cn } from "@/lib/utils";
 
-export type PanelName = "contents" | "words" | "search" | "themes" | "customise";
+export type PanelName = "contents" | "words" | "themes" | "customise" | "time";
 
-const KEYS = [
-  { id: "contents", label: "Contents", colour: "var(--verb)", Icon: TableOfContents },
-  { id: "words", label: "Words", colour: "var(--noun)", Icon: Languages },
-  { id: "search", label: "Search", colour: "var(--other)", Icon: Search },
-  { id: "themes", label: "Settings", colour: "var(--adj)", Icon: Ellipsis },
-] as const;
+/** Every control in a book has a colour of its own, taken from the theme's four highlighters. */
+export const tone = (c: "noun" | "verb" | "adj" | "other") => ({ "--tone": `var(--${c})` }) as CSSProperties;
+const KEY = "key press pointer-events-auto flex shrink-0 items-center justify-center rounded-full";
 
-const KEY = "key press pointer-events-auto flex h-12 shrink-0 items-center justify-center rounded-full bg-ink text-page";
+export const clock = (s: number) => {
+  const two = (n: number) => String(n).padStart(2, "0"), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return h ? `${h}:${two(m)}:${two(s % 60)}` : `${m}:${two(s % 60)}`;
+};
+/** How long this sitting has lasted. Opens the day's reading against the goal. */
+function SittingTime({ open, onClick }: { open: boolean; onClick: () => void }) {
+  const seconds = useSitting();
+  return (
+    <button type="button" aria-expanded={open} aria-label={`Reading for ${Math.floor(seconds / 60)} minutes. Daily goal`} onClick={onClick} className={cn(KEY, "h-12 gap-1.5 pr-4 pl-3 text-[15px] font-semibold tabular-nums")} style={tone("verb")}>
+      <Clock className="size-[19px]" strokeWidth={2} />{clock(seconds)}
+    </button>
+  );
+}
+
+/**
+ * Read is the page itself, Learn the words saved from it. The pill is the theme's black; only the thumb has a
+ * colour, and it slides back to Read by itself when the words are put away.
+ */
+function Switch({ learning, words, onPick }: { learning: boolean; words: number; onPick: (p: "read" | "words") => void }) {
+  const tab = "relative flex items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold transition-colors duration-300";
+  return (
+    <nav aria-label="Reading" className={cn(KEY, "h-12 min-w-0 flex-1 rim-1.25 active:scale-100")} style={{ backgroundColor: "var(--bar)", backgroundImage: "none" }}>
+      <div className="relative grid h-full w-full grid-cols-2">
+        <span aria-hidden className={cn("seg absolute inset-y-0 left-0 w-1/2 rounded-full transition-[transform,background-color] duration-[380ms] ease-[cubic-bezier(.32,.72,0,1)]", learning && "translate-x-full")} style={{ backgroundColor: `var(--${learning ? "other" : "noun"})` }} />
+        <button type="button" aria-current={!learning || undefined} onClick={() => onPick("read")} className={cn(tab, learning ? "text-(--bar-ink)" : "text-ink")}>Read</button>
+        <button type="button" aria-current={learning || undefined} aria-label={`Learn, ${words} words saved today`} onClick={() => onPick("words")} className={cn(tab, learning ? "text-ink" : "text-(--bar-ink)")}>
+          Learn
+          {words > 0 && <span className={cn("min-w-[18px] rounded-full px-1 text-center text-[11px] leading-[18px] tabular-nums transition-colors duration-300", learning ? "bg-ink text-page" : "bg-(--bar-ink) text-(--bar)")}>{words}</span>}
+        </button>
+      </div>
+    </nav>
+  );
+}
 
 /** Blur that deepens towards the edge of the screen: the text melts away instead of being cut off. */
 export function Glass({ edge, shown }: { edge: "top" | "bottom"; shown: boolean }) {
@@ -53,26 +83,29 @@ export function Scrubber({ value, max, step, onScrub, onSeek }: Scrub) {
  * Everything a tap brings up, with the things used most under the thumb. The page underneath
  * never moves, and all of it is gone before a page starts to turn.
  */
-export function ReaderChrome({ shown, status, position, value, max, step, marked, words, canReturn, onMark, onReturn, onScrub, onSeek, panel, onPick, noWords }: {
+export function ReaderChrome({ shown, status, position, value, max, step, marked, words, canReturn, onMark, onReturn, onScrub, onSeek, panel, onPick }: {
   shown: boolean; status: string; position: string;
   value: number; max: number; step: number;
   marked: boolean; words: number; canReturn: boolean;
   onMark: () => void; onReturn: () => void;
-  onScrub: (v: number) => void; onSeek: (v: number) => void; noWords?: boolean; panel: PanelName | null; onPick: (p: PanelName) => void;
+  onScrub: (v: number) => void; onSeek: (v: number) => void; panel: PanelName | null; onPick: (p: PanelName | "read") => void;
 }) {
   const layer = "pointer-events-none absolute inset-x-0 z-30 transition-[opacity,visibility,transform] duration-[260ms] ease-[cubic-bezier(.2,.85,.25,1)]";
   return (
     <>
       <header inert={!shown} className={cn(layer, "top-[max(env(safe-area-inset-top),10px)] flex items-center gap-3 px-4 md:px-6", !shown && "invisible -translate-y-2 opacity-0")}>
-        <Link href="/library" aria-label="Close book" className={cn(KEY, "size-11")}><X className="size-[22px]" strokeWidth={2} /></Link>
-        <p className="tag min-w-0 flex-1 truncate text-center text-[14px] text-ink tabular-nums">{status}</p>
-        <button type="button" aria-label={marked ? "Remove bookmark" : "Bookmark this page"} aria-pressed={marked} onClick={onMark} className={cn(KEY, "size-11")}>
+        <Link href="/library" aria-label="Close book" className={cn(KEY, "size-11")} style={tone("verb")}><X className="size-[22px]" strokeWidth={2} /></Link>
+        <button type="button" aria-label={`Contents. ${status}`} onClick={() => onPick("contents")} className="press pointer-events-auto flex h-11 min-w-0 flex-1 items-center justify-center gap-2 text-[14px] text-ink">
+          <TableOfContents className="size-[18px] shrink-0" strokeWidth={2} /><span className="tag truncate tabular-nums">{status}</span>
+        </button>
+        <button type="button" aria-label={marked ? "Remove bookmark" : "Bookmark this page"} aria-pressed={marked} onClick={onMark} className={cn(KEY, "size-11")} style={tone("other")}>
           <Bookmark className="size-[21px]" strokeWidth={2} fill={marked ? "currentColor" : "none"} />
         </button>
       </header>
 
-      <footer inert={!shown} className={cn(layer, "inset-x-[21px] bottom-[21px] mx-auto max-w-[440px]", !shown && "invisible translate-y-3 opacity-0")}>
-        <div className="pointer-events-auto mb-2 flex items-center gap-3 px-2">
+      <footer inert={!shown} className={cn(layer, "inset-x-4 bottom-(--bar-foot) z-[60] mx-auto max-w-[448px]", !shown && "invisible translate-y-3 opacity-0")}>
+        {/* The place in the book steps aside for a sheet; the keys stay on top of it. */}
+        <div inert={!!panel} className={cn("mb-2.5 flex items-center gap-3 px-1 transition-opacity duration-200", panel ? "opacity-0" : "pointer-events-auto")}>
           {canReturn && (
             <button type="button" aria-label="Back to where you were" onClick={onReturn} className="press -my-2 -ml-2 grid size-11 shrink-0 place-items-center">
               <Undo2 className="size-[22px]" strokeWidth={2} />
@@ -81,20 +114,13 @@ export function ReaderChrome({ shown, status, position, value, max, step, marked
           <Scrubber value={value} max={max} step={step} onScrub={onScrub} onSeek={onSeek} />
           <p className="tag shrink-0 text-[13px] tabular-nums">{position}</p>
         </div>
-        <nav aria-label="Reading" className="pointer-events-auto h-[68px]">
-          <div className={cn(PILL_BAR, noWords ? "grid-cols-3" : "grid-cols-4")}>
-            {KEYS.filter((k) => !noWords || k.id !== "words").map(({ id, label, colour, Icon }) => (
-              <button key={id} type="button" onClick={() => onPick(id)} aria-label={id === "words" ? `Words, ${words} saved today` : undefined} aria-current={panel === id || undefined} className={cn(PILL_KEY, "group active:text-ink")}>
-                <span aria-hidden className="seg absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 group-active:opacity-100 group-active:duration-0 group-aria-[current]:opacity-100 group-aria-[current]:duration-0" style={{ backgroundColor: colour }} />
-                <span className="relative">
-                  <Icon className="size-[22px]" strokeWidth={1.75} />
-                  {id === "words" && words > 0 && <span className="absolute -top-1 left-[15px] min-w-[18px] rounded-full bg-(--bar-ink) px-1 text-center text-[11px] leading-[18px] font-semibold text-(--bar) tabular-nums">{words}</span>}
-                </span>
-                <span className="relative">{label}</span>
-              </button>
-            ))}
-          </div>
-        </nav>
+        <div className="flex gap-2">
+          <SittingTime open={panel === "time"} onClick={() => onPick("time")} />
+          <Switch learning={panel === "words"} words={words} onPick={onPick} />
+          <button type="button" aria-label="Themes and settings" aria-expanded={panel === "themes"} onClick={() => onPick("themes")} className={cn(KEY, "size-12")} style={tone("adj")}>
+            <Ellipsis className="size-6" strokeWidth={2} />
+          </button>
+        </div>
       </footer>
     </>
   );

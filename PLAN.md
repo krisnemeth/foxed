@@ -37,6 +37,19 @@ Word card, book mode, both sidebars, slide-in words panel, margin notes, the thr
 A turning page hangs over the edge of the book. A tap beside the book opens the menu.
 Not tried on a real iPhone or iPad yet.
 
+## Reading controls and reading time
+- 17 December, second round: the timer is red and opens today's reading against the daily goal (no goal to begin with, then steps of 15, also set on the profile) with the last seven days. The switch is black, Read in teal or Learn in yellow. Contents moved to the line at the top of the page. Every sheet slides up behind the bar, which stays on top, and can be swiped away downwards.
+- First round, partly replaced by the line above. Bottom bar in a book: reading time on the left, Contents and Words as a sliding switch in the middle (it stays where it was left), settings (three dots) on the right. Coloured in every theme with that theme's highlighters.
+- 13" iPad sideways and computers: same colours on the round buttons, the time in whole minutes at the bottom left.
+- Search in a book is gone (17 December); it wasn't useful here.
+- A sitting counts while a book is open and on screen. On a computer the window must be in use, and five minutes without touching anything stops it (a web page can't see the screen dim). A break under ten minutes carries on the same sitting.
+- Saved per book and reading day (from 03:00) in `reading_sessions`. Next: reading stats outside the book.
+
+## Emblems
+The swallow stands beside the brand name in every theme; Tarot has the sun instead. Both are in `public/emblems.svg`, from Vecteezy.
+Free licence: the credit in the footer must stay. Its terms contradict themselves on use in a logo, so get a Pro licence or a drawing of our own before the app is ever sold or trademarked.
+Downloaded and not used yet: a candle (Dark Academia), a shape pack (Micrographics), a plain open book.
+
 ## Waiting for a decision
 - App name. The site stays "Marginalia" until one is chosen; "Bookgloss" was only a placeholder. Rejected: Marginalia (taken by another app) and the list of 17 December (Glosswing, Folilark, Wordsill, Paperwren, Thumbleaf...). Next: names the user loves, to work from their feel.
 - New name for Colorsoft: Paintbox, Crayon, Sunday Comics.

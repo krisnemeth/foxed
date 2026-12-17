@@ -1,11 +1,12 @@
 "use client";
-import { Bookmark, BookOpen, Highlighter, PanelLeft, PanelRight, Search, SlidersHorizontal, TableOfContents, UserRound, X } from "lucide-react";
+import { Bookmark, BookOpen, Highlighter, PanelLeft, PanelRight, SlidersHorizontal, TableOfContents, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { RoundButton } from "@/components/ui/sheet";
 import { GAP, SIDE } from "@/lib/use-viewport";
 import { cn } from "@/lib/utils";
-import { Scrubber, type PanelName } from "./reader-chrome";
+import { useSitting } from "@/lib/reading-timer";
+import { Scrubber, tone, type PanelName } from "./reader-chrome";
 import { Wordmark } from "./wordmark";
 
 /** A sheet of its own beside the book. Closed, it waits just off the screen. */
@@ -30,25 +31,37 @@ export function SideHead({ children, onClose, side }: { children: ReactNode; onC
   );
 }
 
+/** This sitting in whole minutes: the desk is always in view, and running seconds would pull the eye off the page. */
+function DeskTime({ onClick }: { onClick: () => void }) {
+  const minutes = useSitting(60), long = minutes >= 60;
+  return (
+    <button type="button" aria-label={`Reading for ${minutes} minutes. Daily goal`} onClick={onClick} className="key desk-time press flex size-12 flex-col items-center justify-center rounded-full" style={tone("verb")}>
+      <span className="text-[15px] leading-[17px] font-semibold tabular-nums">{long ? `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}` : minutes}</span>
+      <span className="text-[10px] leading-3 font-medium">{long ? "hrs" : "min"}</span>
+    </button>
+  );
+}
+
 /** What stays on the desk when the sidebars are closed. */
-export function DeskButtons({ shown, left, right, words, marked, onLeft, onRight, onMark }: {
-  shown: boolean; left: boolean; right: boolean; words: number | null; marked: boolean; onLeft: () => void; onRight: () => void; onMark: () => void;
+export function DeskButtons({ shown, left, right, words, marked, onLeft, onRight, onMark, onTime }: {
+  shown: boolean; left: boolean; right: boolean; words: number | null; marked: boolean; onLeft: () => void; onRight: () => void; onMark: () => void; onTime: () => void;
 }) {
   const at = "fixed z-20 top-[max(env(safe-area-inset-top),18px)] flex flex-col gap-2 transition-[opacity,visibility] duration-300";
   const off = "invisible opacity-0";
   return (
     <>
       <div className={cn(at, "left-[18px]", (!shown || left) && off)}>
-        <RoundButton aria-label="Open menu" aria-expanded={left} onClick={onLeft}><PanelLeft className="size-5" strokeWidth={1.75} /></RoundButton>
+        <RoundButton aria-label="Open menu" aria-expanded={left} onClick={onLeft} className="key" style={tone("noun")}><PanelLeft className="size-5" strokeWidth={1.75} /></RoundButton>
       </div>
+      <div className={cn("fixed bottom-4 left-4 z-20 transition-[opacity,visibility] duration-300", (!shown || left) && off)}><DeskTime onClick={onTime} /></div>
       <div className={cn(at, "right-[18px]", (!shown || right) && off)}>
         {words !== null && (
-          <RoundButton aria-label={`Words, ${words} saved today`} aria-expanded={right} onClick={onRight} className="relative">
+          <RoundButton aria-label={`Learn, ${words} words saved today`} aria-expanded={right} onClick={onRight} className="key relative" style={tone("other")}>
             <PanelRight className="size-5" strokeWidth={1.75} />
             {words > 0 && <span className="absolute -top-1 -right-1 min-w-[18px] rounded-full bg-ink px-1 text-center text-[11px] leading-[18px] font-semibold text-page tabular-nums">{words}</span>}
           </RoundButton>
         )}
-        <RoundButton aria-label={marked ? "Remove bookmark" : "Bookmark this page"} aria-pressed={marked} onClick={onMark}><Bookmark className={cn("size-5", marked && "fill-current")} strokeWidth={1.75} /></RoundButton>
+        <RoundButton aria-label={marked ? "Remove bookmark" : "Bookmark this page"} aria-pressed={marked} onClick={onMark} className="key" style={tone("adj")}><Bookmark className={cn("size-5", marked && "fill-current")} strokeWidth={1.75} /></RoundButton>
       </div>
     </>
   );
@@ -76,7 +89,6 @@ export function MenuSide({ open, onClose, title, author, language, status, posit
       </div>
       <nav aria-label="This book" className="px-2 pt-3">
         <button type="button" onClick={() => onPick("contents")} className={ROW}><TableOfContents {...icon} />Contents</button>
-        <button type="button" onClick={() => onPick("search")} className={ROW}><Search {...icon} />Search</button>
         <button type="button" onClick={() => onPick("themes")} className={ROW}><SlidersHorizontal {...icon} />Themes &amp; Settings</button>
       </nav>
       <div className="mt-auto px-5 pb-6">

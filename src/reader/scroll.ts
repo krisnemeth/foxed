@@ -1,7 +1,7 @@
 import type { ReaderSettings } from "@/lib/settings";
 import type { WordClass } from "@/lib/word-class";
 import { fontReady } from "./paged";
-import { firstOffset, paintSaved, rangeAt, rangeOver, readerCss, savedIndex, sizedFor, tagAlignment, selectAt, type Saved, type SavedWord, type Selection } from "./section";
+import { firstOffset, paintSaved, rangeAt, readerCss, savedIndex, sizedFor, tagAlignment, selectAt, type Saved, type SavedWord, type Selection } from "./section";
 import { atFraction, fractionOf, type BookView, type Locator, type ViewOptions } from "./types";
 
 type Chapter = { n: number; el: HTMLDivElement; root: ShadowRoot; flow: HTMLElement; marks: HTMLDivElement };
@@ -171,13 +171,6 @@ export class ScrollView implements BookView {
     const bottom = this.box.getBoundingClientRect().bottom;
     const end = r.bottom <= bottom ? Number.MAX_SAFE_INTEGER : firstOffset(c.flow, (q) => q.top >= bottom);
     this.o.events.onPlace({ ...this.at, end, fraction: fractionOf(this.o.book, c.n, within) });
-  }
-
-  async show(at: Locator, length: number) {
-    await this.open(at);
-    const c = this.chapters.find((x) => x.n === at.section), range = c && rangeOver(c.flow, at.offset, length);
-    // Opening ends with a scroll event, which would clear the mark again.
-    if (range) setTimeout(() => this.mark(range, "other"), 220);
   }
 
   turn(dir: 1 | -1) { this.box.scrollBy({ top: dir * this.box.clientHeight * 0.85, behavior: "smooth" }); }

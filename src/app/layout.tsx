@@ -31,6 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         {children}
+        <div aria-hidden className="status-bar" suppressHydrationWarning />
         <Toaster position="top-center" />
       </body>
     </html>

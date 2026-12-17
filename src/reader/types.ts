@@ -38,8 +38,6 @@ export interface BookView {
   setSaved(words: SavedWord[]): void;
   mark(range: Range, cls: WordClass): void;
   clearMark(): void;
-  /** Goes to a stretch of text and highlights it. */
-  show(at: Locator, length: number): Promise<void>;
   destroy(): void;
 }
 

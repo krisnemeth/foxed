@@ -1,12 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Field } from "@/components/field";
+import { GoalStepper } from "@/components/goal-stepper";
 import { ThemeGrid } from "@/components/reader-settings";
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { forgetBooks } from "@/lib/book-client";
+import { forgetSitting } from "@/lib/reading-timer";
 import type { ReaderSettings } from "@/lib/settings";
 import { applyTheme } from "@/lib/themes";
 
@@ -18,12 +20,28 @@ const Row = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 const button = "press h-11 rounded-lg bg-ink px-5 text-[15px] font-semibold text-page disabled:opacity-50";
 
-export function Profile({ name, email, stats, settings }: {
-  name: string; email: string; stats: { books: number; words: number; learned: number }; settings: ReaderSettings;
+/** Minutes for the first hour, tenths of an hour up to ten, then whole hours. Always rounded down. */
+const timeRead = (seconds: number): [number, string] => {
+  const min = Math.floor(seconds / 60), hours = seconds / 3600;
+  if (min < 60) return [min, min === 1 ? "Minute read" : "Minutes read"];
+  const n = hours < 10 ? Math.floor(hours * 10) / 10 : Math.floor(hours);
+  return [n, n === 1 ? "Hour read" : "Hours read"];
+};
+
+export function Profile({ name, email, stats, settings: stored }: {
+  name: string; email: string; stats: { books: number; words: number; seconds: number; learned: number }; settings: ReaderSettings;
 }) {
   const router = useRouter();
-  const [theme, setTheme] = useState(settings.theme);
+  const [settings, setSettings] = useState(stored);
+  const saving = useRef<Promise<unknown>>(Promise.resolve());
   const [busy, setBusy] = useState("");
+
+  /** Saved one after another, so quick taps can't arrive out of order. */
+  const change = (part: Partial<ReaderSettings>) => {
+    const json = { ...settings, ...part };
+    setSettings(json);
+    saving.current = saving.current.then(() => api("/api/settings", { method: "PUT", json })).catch((e: Error) => toast.error(e.message));
+  };
 
   const submit = (id: string, action: (data: FormData, form: HTMLFormElement) => Promise<void>) => async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -36,21 +54,27 @@ export function Profile({ name, email, stats, settings }: {
   return (
     <div>
       <h1 className="display text-[36px] break-words md:text-[44px]">{name}</h1>
-      <dl className="mt-7 mb-10 grid grid-cols-3 overflow-hidden rounded-2xl border-(length:--stroke) border-ink">
-        {([["Books", stats.books, "noun"], ["Words saved", stats.words, "other"], ["Learned", stats.learned, "adj"]] as const).map(([label, n, c]) => (
-          <div key={label} className="flex flex-col-reverse p-4 md:p-6" style={{ background: `var(--${c})` }}>
+      <dl className="mt-7 mb-10 grid grid-cols-2 overflow-hidden rounded-2xl border-(length:--stroke) border-ink md:grid-cols-4">
+        {([
+          [stats.books, stats.books === 1 ? "Book" : "Books", "noun"],
+          [stats.words, stats.words === 1 ? "Word saved" : "Words saved", "other"],
+          [...timeRead(stats.seconds), "verb"],
+          [stats.learned, stats.learned === 1 ? "Word learned" : "Words learned", "adj"],
+        ] as const).map(([n, label, c]) => (
+          <div key={c} className="flex flex-col-reverse p-4 md:p-6" style={{ background: `var(--${c})` }}>
             <dt className="text-[13px] leading-5 md:text-[15px]">{label}</dt>
             <dd className="display text-[38px] tabular-nums md:text-[56px]">{n}</dd>
           </div>
         ))}
       </dl>
 
+      <Row title="Daily goal">
+        <GoalStepper goal={settings.goal} onGoal={(goal) => change({ goal })} />
+        <p className="mt-3 text-[14px] leading-5 text-soft">How long you&apos;d like to read each day. Tap the timer in a book to see how far you&apos;ve got.</p>
+      </Row>
+
       <Row title="Theme">
-        <ThemeGrid value={theme} onPick={(id) => {
-          setTheme(id);
-          applyTheme(id);
-          api("/api/settings", { method: "PUT", json: { ...settings, theme: id } }).catch((e: Error) => toast.error(e.message));
-        }} />
+        <ThemeGrid value={settings.theme} onPick={(theme) => { applyTheme(theme); change({ theme }); }} />
       </Row>
 
       <Row title="Your details">
@@ -88,6 +112,7 @@ export function Profile({ name, email, stats, settings }: {
             setBusy("out");
             const { error } = await authClient.signOut();
             if (error) { setBusy(""); return toast.error(error.message ?? "Couldn't sign out. Try again."); }
+            forgetSitting();
             await forgetBooks();
             location.assign("/");
           }}>Sign out</button>

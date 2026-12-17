@@ -47,8 +47,8 @@ const dimmed = (hex: string, dim: number) =>
   dim ? `#${[...hex.slice(1)].map((c) => Math.round(parseInt(c + c, 16) * (1 - dim)).toString(16).padStart(2, "0")).join("")}` : hex;
 
 /**
- * Sets the theme, and which of its two papers the screen is showing at the top. iOS takes the status bar's
- * colour from the theme-color tag or from the background of html and body, depending on its version, so all three agree.
+ * Sets the theme, and which of its two papers the screen is showing at the top. iOS takes the status bar's colour
+ * from the theme-color tag, the background of html and body, or a strip fixed at the top, depending on its version, so all agree.
  */
 export function applyTheme(id: string, surface: "desk" | "page" = "desk", dim = 0) {
   const t = themeById(id), root = document.documentElement;
@@ -57,5 +57,15 @@ export function applyTheme(id: string, surface: "desk" | "page" = "desk", dim = 
   try { localStorage.setItem("marginalia-theme", t.id); } catch {}
   // On an iPad the menu is a bar of page colour across the top.
   const bar = document.querySelector<HTMLElement>("[data-top-bar]")?.offsetHeight;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dimmed(t[bar ? "page" : surface], dim));
+  const colour = dimmed(t[bar ? "page" : surface], dim);
+  // iOS can miss a changed value. It does notice a tag, or a strip, that wasn't there before.
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+  document.head.append(Object.assign(document.createElement("meta"), { name: "theme-color", content: colour }));
+  const strip = document.querySelector<HTMLElement>(".status-bar");
+  if (strip) {
+    strip.style.display = "none";
+    strip.style.backgroundColor = colour;
+    void strip.offsetHeight;
+    strip.style.display = "";
+  }
 }

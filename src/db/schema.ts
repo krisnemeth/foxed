@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean, customType, index, integer, jsonb, pgTable, primaryKey, real,
+  boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, real,
   smallint, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 
@@ -58,6 +58,18 @@ export const bookmarks = pgTable("bookmarks", {
   snippet: text("snippet").notNull().default(""),
   createdAt: now(),
 }, (t) => [index("bookmarks_book").on(t.bookId)]);
+
+/** Time spent reading. One row per book, reading day and sitting; the browser counts and sends the running total. */
+export const readingSessions = pgTable("reading_sessions", {
+  id: uuid("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  bookId: uuid("book_id").references(() => books.id, { onDelete: "set null" }),
+  /** the reader's own day, which starts at 03:00 on their clock */
+  day: date("day", { mode: "string" }).notNull(),
+  seconds: integer("seconds").notNull(),
+  createdAt: now(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index("reading_sessions_user_day").on(t.userId, t.day)]);
 
 export type Sense = { gloss: string; note?: string };
 

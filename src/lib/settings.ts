@@ -26,12 +26,14 @@ export type ReaderSettings = {
   showSaved: boolean;
   /** translations of saved words written in the margin, where two pages are open */
   notes: Notes;
+  /** minutes to read a day, 0 for no goal */
+  goal: number;
 };
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
   theme: DEFAULT_THEME, altTheme: "night", font: "literata", turn: "curl",
   fontSize: 19, bold: false, lineHeight: 1.5, letterSpacing: 0, wordSpacing: 0,
-  margin: 0.08, justify: true, hyphenate: true, columns: "auto", showSaved: true, notes: "off",
+  margin: 0.08, justify: true, hyphenate: true, columns: "auto", showSaved: true, notes: "off", goal: 0,
 };
 
 export const LIMITS = {
@@ -40,6 +42,7 @@ export const LIMITS = {
   letterSpacing: [-0.03, 0.12, 0.005],
   wordSpacing: [-0.1, 0.5, 0.02],
   margin: [0.03, 0.2, 0.005],
+  goal: [0, 240, 15],
 } as const;
 
 /** Accepts anything (old rows, a hostile client) and returns valid settings. */
@@ -59,6 +62,7 @@ export function cleanSettings(input: unknown): ReaderSettings {
     const v = raw[k];
     if (typeof v === "number" && Number.isFinite(v)) out[k] = Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], v));
   }
+  out.goal = Math.round(out.goal / LIMITS.goal[2]) * LIMITS.goal[2];
   return out;
 }
 

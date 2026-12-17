@@ -47,6 +47,7 @@
 }
 
 :root {
+  --bar-foot: max(calc(env(safe-area-inset-bottom) - 8px), 14px);
   --danger: #a22; --stroke: 1.5px;
   --fold-under: linear-gradient(90deg, rgb(0 0 0/.34), rgb(0 0 0/.14) 30%, rgb(0 0 0/.04) 65%, transparent);
   --fold-back: linear-gradient(90deg, rgb(0 0 0/.2), rgb(0 0 0/.07) 10%, rgb(255 255 255/var(--sheen)) 32%, rgb(0 0 0/.07) 68%, transparent);
@@ -57,8 +58,20 @@
   --gutter-right: linear-gradient(270deg, rgb(0 0 0/.09), rgb(0 0 0/.03) 35%, transparent);
 }
 
-/* The menu on a phone: the theme's own black. Colour only marks the key that was tapped. */
+/* The menu on the shelf: the theme's own black. Colour only marks the key that was tapped. */
 .bar { background: var(--bar); color: var(--bar-ink); box-shadow: 0 6px 22px rgb(0 0 0/.18); }
+
+/* The controls in a book: highlighter colours inside an outline, in every theme. */
+.key { color: var(--ink); background-color: var(--tone, var(--page)); border: var(--stroke) solid var(--ink); }
+
+/*
+ * From version 26 on, iOS colours the status bar after whatever is fixed at the top of the page, and looks only
+ * now and then. Left to itself it picks up the shade behind an open sheet, or the theme before. So there is always
+ * one opaque strip above everything else, in the colour of the paper under it. applyTheme() keeps it up to date.
+ */
+.status-bar { position: fixed; inset: 0 0 auto; height: max(env(safe-area-inset-top), 4px); z-index: 1000; pointer-events: none; background-color: var(--desk); }
+html[data-surface="page"] .status-bar { background-color: var(--page); }
+@media (hover: hover) and (pointer: fine) { .status-bar { display: none; } }
 
 /* Hairline's line figures, drawn in the theme's own paper and ink. */
 .figure { --hairline-plate: var(--page); --hairline-hi: var(--ink); --hairline-edge: var(--ink); --hairline-mid: var(--soft); --hairline-lo: var(--line); --hairline-stroke: 1.2; }
@@ -71,7 +84,7 @@ html[data-surface="page"], html[data-surface="page"] body { background: var(--pa
 .glass { height: calc(env(safe-area-inset-top) + 26px); }
 .glass.bottom-0 { height: calc(env(safe-area-inset-bottom) + 72px); }
 [data-chrome] .glass.top-0 { height: calc(max(env(safe-area-inset-top), 10px) + 78px); }
-[data-chrome] .glass.bottom-0 { height: 190px; }
+[data-chrome] .glass.bottom-0 { height: 184px; }
 @media (prefers-reduced-transparency: reduce) { .glass > i { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
 
 /*
@@ -93,9 +106,9 @@ html[data-theme="tattoo"] .round:not(.bg-ink):not([data-theme]), [data-theme="ta
 html[data-theme="tattoo"] .framed { position: relative; }
 html[data-theme="tattoo"] .framed::after { content: ""; position: absolute; inset: 3px; border: 1px solid var(--ink); --in: calc(var(--radius-4xl, 2rem) - var(--stroke) - 3px); border-radius: var(--in) var(--in) var(--foot-in, var(--in)) var(--foot-in, var(--in)); pointer-events: none; z-index: 20; opacity: .75; }
 html[data-theme="tattoo"] .cast::before { content: ""; position: absolute; z-index: -1; left: 22px; right: 22px; bottom: calc(100% - 2px); height: 30px; background: url(/stipple/up-small.png) 0 100%/240px 24px repeat-x; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); pointer-events: none; }
-html[data-theme="tattoo"] .key { color: var(--ink); background: var(--other) url(/stipple/up-small.png) 0 calc(100% + 9px)/240px 24px repeat-x; border: var(--stroke) solid var(--ink); }
-html[data-theme="tattoo"] .key:nth-child(1) { background-color: var(--verb); }
-html[data-theme="tattoo"] .key:nth-child(3) { background-color: var(--other); }
+html[data-theme="tattoo"] .key { background-image: url(/stipple/up-small.png); background-size: 240px 24px; background-repeat: repeat-x; background-position: 0 calc(100% + 9px); }
+/* Lower down under the desk's clock, whose label sits right at the bottom. */
+html[data-theme="tattoo"] .key.desk-time { background-position-y: calc(100% + 15px); }
 html[data-theme="tattoo"] .seg { border: 1.5px solid var(--ink); background-image: url(/stipple/up-small.png); background-size: 240px 24px; background-repeat: repeat-x; background-position: 0 calc(100% + 18px); }
 html[data-theme="tattoo"] .marked { box-shadow: var(--word-line); }
 /*
