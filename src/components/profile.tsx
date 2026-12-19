@@ -6,7 +6,6 @@ import { Field } from "@/components/field";
 import { GoalStepper } from "@/components/goal-stepper";
 import { ThemeGrid } from "@/components/reader-settings";
 import { VoicePicker } from "@/components/voice-picker";
-import { speak } from "@/lib/speech";
 import { api } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { forgetBooks } from "@/lib/book-client";
@@ -80,7 +79,7 @@ export function Profile({ name, email, stats, settings: stored }: {
       </Row>
 
       <Row title="Voice">
-        <VoicePicker onPick={() => void speak("Jó olvasást!", "hu").catch((e: Error) => toast.error(e.message))} />
+        <VoicePicker sample="Jó olvasást!" />
         <p className="mt-3 text-[14px] leading-5 text-soft">Reads your words aloud. Without a connection, the voice built into your device takes over.</p>
       </Row>
 

@@ -4,7 +4,6 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { RoundButton, Sheet } from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { speak } from "@/lib/speech";
 import { VoicePicker } from "@/components/voice-picker";
 import { availableFonts, fontById, READER_FONTS } from "@/lib/reader-fonts";
 import { DEFAULT_SETTINGS, LIMITS, NOTES, TURNS, withTheme, type ReaderSettings, type Turn } from "@/lib/settings";
@@ -95,8 +94,8 @@ export function ThemesCard({ open, onOpenChange, value: s, onChange, dim, onDim,
 
         <div className="mb-3 flex items-center gap-3">
           <span className="flex-1 text-[15px]">Voice</span>
-          {/* Said at once, so the choice can be made by ear. Signed-out visitors can only hear the demo's own words. */}
-          <VoicePicker onPick={() => void speak(fixed ? "zarándok" : "Jó olvasást!", "hu").catch(() => {})} />
+          {/* Signed-out visitors can only hear the demo's own words. */}
+          <VoicePicker sample={fixed ? "zarándok" : "Jó olvasást!"} />
         </div>
 
         {book && (

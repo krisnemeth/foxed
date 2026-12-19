@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import type { Sense } from "@/db/schema";
 import { api } from "@/lib/api";
-import { hush, speak } from "@/lib/speech";
+import { hush, prepare, speak, useVoice, wake } from "@/lib/speech";
 import { CLASS_LABEL, posName, wordClass, type WordClass } from "@/lib/word-class";
 import { InContext } from "./in-context";
 import { VoicePicker } from "./voice-picker";
@@ -28,7 +28,8 @@ export function Words({ initial }: { initial: Word[] }) {
   const run = useRef(0);
   const items = useRef(new Map<string, HTMLLIElement>());
 
-  useEffect(() => () => { run.current++; hush(); }, []);
+  const voice = useVoice();
+  useEffect(() => { wake(); const r = run; return () => { r.current++; hush(); }; }, []);
 
   const tab = words.filter((w) => w.learned === learned);
   const shown = tab.filter((w) => !filter || wordClass(w.pos) === filter);
@@ -37,8 +38,12 @@ export function Words({ initial }: { initial: Word[] }) {
   const play = async (list: Word[], withEnglish: boolean) => {
     const me = ++run.current;
     try {
-      for (const w of list) {
+      for (const [i, w] of list.entries()) {
         if (me !== run.current) return;
+        // The next one is fetched while this one is said.
+        const after = list[i + 1];
+        if (after) { void prepare(after.lemma, after.language); if (withEnglish && brief(after)) void prepare(brief(after), "en"); }
+        if (withEnglish && brief(w)) void prepare(brief(w), "en");
         setPlaying(w.id);
         if (list.length > 1) items.current.get(w.id)?.scrollIntoView({ block: "center", behavior: "smooth" });
         await speak(w.lemma, w.language);
@@ -51,6 +56,20 @@ export function Words({ initial }: { initial: Word[] }) {
     } catch (e) { toast.error((e as Error).message); }
     if (me === run.current) setPlaying(null);
   };
+
+  // Each word is fetched as it scrolls into view, so its button plays at once.
+  const ids = shown.map((w) => w.id).join();
+  useEffect(() => {
+    const o = new IntersectionObserver((all) => all.forEach((e) => {
+      if (!e.isIntersecting) return;
+      o.unobserve(e.target);
+      const w = shown.find((x) => x.id === (e.target as HTMLElement).dataset.id);
+      if (w) void prepare(w.lemma, w.language);
+    }), { rootMargin: "300px" });
+    items.current.forEach((li) => o.observe(li));
+    return () => o.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the list as shown, by its words, not by each render's new array
+  }, [ids, voice]);
 
   const mark = async (w: Word) => {
     const set = (v: boolean) => setWords((all) => all.map((x) => (x.id === w.id ? { ...x, learned: v } : x)));
@@ -124,7 +143,7 @@ export function Words({ initial }: { initial: Word[] }) {
 
       <ul className="mt-5 divide-y divide-line border-y border-line">
         {shown.map((w) => (
-          <li key={w.id} ref={(el) => { if (el) items.current.set(w.id, el); else items.current.delete(w.id); }}
+          <li key={w.id} data-id={w.id} ref={(el) => { if (el) items.current.set(w.id, el); else items.current.delete(w.id); }}
             className={`grid grid-cols-[1fr_auto] gap-x-3 py-4 transition-colors md:grid-cols-[minmax(200px,1fr)_2fr_auto] md:gap-x-8 ${playing === w.id ? "bg-page" : ""}`}>
             <div className="min-w-0">
               <p lang={w.language} className="font-[family-name:var(--font-literata)] text-[24px] leading-8 font-semibold tracking-[-0.015em] break-words">

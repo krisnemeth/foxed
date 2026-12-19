@@ -33,6 +33,8 @@ async function load() {
   };
 }
 let model: ReturnType<typeof load> | undefined;
+/** Loads the model, if this server hasn't yet. */
+export const warm = async () => { await (model ??= load()); };
 
 /** The model starts from noise. The same text always gets the same noise, so it always sounds the same. */
 function noise(size: number, seed: string) {

@@ -1,6 +1,6 @@
 import demo from "@/lib/demo-lookups.json";
 import { currentUser } from "@/lib/auth-server";
-import { read, VOICES, type Spoken, type Voice } from "@/lib/voice/engine";
+import { read, VOICES, warm, type Spoken, type Voice } from "@/lib/voice/engine";
 
 export const maxDuration = 60;
 
@@ -11,6 +11,8 @@ const open = new Set(Object.entries(demo as Record<string, { entries: { word: st
 /** Reads a word or a short phrase aloud. The answer never changes, so browsers and Vercel's cache keep it. */
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
+  // Asked for when a book opens, so the model is loaded before the first word is.
+  if (q.has("wake")) { await warm().catch(() => {}); return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } }); }
   const text = (q.get("text") ?? "").trim(), lang = q.get("lang") ?? "", voice = q.get("voice") ?? "";
   if (!text || text.length > 160 || !/\p{L}/u.test(text) || !["hu", "en"].includes(lang) || !Object.hasOwn(VOICES, voice)) return Response.json({ error: "Nothing to read." }, { status: 400 });
   if (!(lang === "hu" && open.has(text.toLocaleLowerCase("hu"))) && !(await currentUser())) return Response.json({ error: "Sign in to continue." }, { status: 401 });

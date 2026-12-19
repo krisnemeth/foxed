@@ -81,15 +81,78 @@ export const chooseVoice = (v: Voice) => { try { localStorage.setItem(KEY, v); }
 /** Who reads aloud. Kept per device. */
 export const useVoice = () => useSyncExternalStore((f) => { watchers.add(f); return () => { watchers.delete(f); }; }, chosen, () => "female" as Voice);
 
+const spoken = (lang: string, text: string) => (lang === "hu" || lang === "en") && text.length <= 160 && /\p{L}/u.test(text);
+const address = (text: string, lang: string, voice: Voice) => `/api/say?${new URLSearchParams({ text, lang, voice })}`;
+
+/**
+ * Words already fetched, as sound kept in memory. A tap that finds its word here plays at once, without the
+ * network. The model needs most of a second for a new word, so every word on screen is asked for before its tap.
+ */
+const kept = new Map<string, string>();
+const coming = new Map<string, Promise<string | null>>();
+const KEEP = 80;
+let busy = 0;
+const queue: (() => void)[] = [];
+const next = () => { busy--; queue.shift()?.(); };
+
+/** Fetches a word's sound ahead of its tap. Three at a time, so a long list doesn't crowd out a tapped word. */
+export function prepare(text: string, lang: string, voice: Voice = chosen()): Promise<string | null> | undefined {
+  if (typeof window === "undefined" || !spoken(lang, text) || !navigator.onLine) return;
+  const key = `${voice}|${lang}|${text}`;
+  if (kept.has(key)) return Promise.resolve(kept.get(key)!);
+  if (coming.has(key)) return coming.get(key);
+  const go = () => fetch(address(text, lang, voice)).then((r) => (r.ok ? r.blob() : null)).catch(() => null).finally(next);
+  const sound = new Promise<Blob | null>((ok) => { const start = () => { busy++; ok(go()); }; if (busy < 3) start(); else queue.push(start); })
+    .then((blob) => {
+      coming.delete(key);
+      if (!blob?.size) return null;
+      const url = URL.createObjectURL(blob);
+      kept.set(key, url);
+      // The oldest go first. One of them may still be in the player, so let it finish before letting go.
+      while (kept.size > KEEP) { const [k, u] = kept.entries().next().value!; kept.delete(k); setTimeout(() => URL.revokeObjectURL(u), 30_000); }
+      return url;
+    });
+  coming.set(key, sound);
+  return sound;
+}
+
+let woken = 0;
+/** The first word after a quiet spell waits seconds for the model to load. Ask for that now, while the page is read. */
+export function wake() {
+  if (typeof window === "undefined" || !navigator.onLine || Date.now() - woken < 4 * 60_000) return;
+  woken = Date.now();
+  fetch("/api/say?wake", { cache: "no-store" }).catch(() => {});
+}
+
+/** A tenth of a second of nothing. Played from the tap itself, it lets the sound that is still on its way play later. */
+const SILENCE = (() => {
+  const bytes = new Uint8Array(44 + 2205 * 2), v = new DataView(bytes.buffer);
+  const text = (at: number, s: string) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF"); v.setUint32(4, bytes.length - 8, true); text(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, 22050, true); v.setUint32(28, 44100, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  text(36, "data"); v.setUint32(40, 2205 * 2, true);
+  return `data:audio/wav;base64,${btoa(String.fromCharCode(...bytes))}`;
+})();
+
 /** One player for everything: once a tap has started it, Safari lets it go on to the next word by itself. */
 let player: HTMLAudioElement | null = null;
 /** The first word after a quiet spell waits for the voice to wake up. */
 const PATIENCE = 20_000;
 
 /** Our own voice. Resolves true when it has been heard (or stopped), false if it couldn't be played. */
-function recorded(text: string, lang: string, me: number) {
+async function recorded(text: string, lang: string, me: number) {
+  const p = (player ??= new Audio()), voice = chosen(), key = `${voice}|${lang}|${text}`;
+  let src = kept.get(key);
+  // Not here yet: start the player from the tap itself, then hand it the word when it lands. One request, and it's kept.
+  const fetching = src ? undefined : prepare(text, lang, voice);
+  if (fetching) {
+    p.src = SILENCE;
+    p.play().catch(() => {});
+    src = (await fetching) ?? undefined;
+    if (me !== turn) return true;
+  }
   return new Promise<boolean>((ok) => {
-    const p = (player ??= new Audio()), abort = new AbortController(), on = { signal: abort.signal };
+    const abort = new AbortController(), on = { signal: abort.signal };
     const done = (heard: boolean) => { clearTimeout(late); abort.abort(); ok(heard || me !== turn); };
     const late = setTimeout(() => { p.pause(); done(false); }, PATIENCE);
     p.addEventListener("playing", () => clearTimeout(late), on);
@@ -97,7 +160,7 @@ function recorded(text: string, lang: string, me: number) {
     p.addEventListener("error", () => done(false), on);
     // Stopped by us, for another word or on the way out. A word that ends also pauses, and that isn't a stop.
     p.addEventListener("pause", () => { if (me !== turn) done(true); }, on);
-    p.src = `/api/say?${new URLSearchParams({ text, lang, voice: chosen() })}`;
+    p.src = src ?? address(text, lang, voice);
     p.play().catch(() => done(false));
   });
 }
@@ -110,7 +173,7 @@ export async function speak(text: string, lang: string, rate = 0.9): Promise<voi
   if (session) try { session.type = "playback"; } catch {}
   synth()?.cancel();
   player?.pause();
-  if (navigator.onLine && (lang === "hu" || lang === "en") && text.length <= 160 && await recorded(text, lang, me)) return;
+  if (navigator.onLine && spoken(lang, text) && await recorded(text, lang, me)) return;
   if (me === turn) await device(text, lang, rate, me);
 }
 

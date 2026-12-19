@@ -39,7 +39,7 @@ Not tried on a real iPhone or iPad yet.
 
 ## Reading controls and reading time
 - 17 December, second round: the timer is red and opens today's reading against the daily goal (no goal to begin with, then steps of 15, also set on the profile) with the last seven days. The switch is black, Read in teal or Learn in yellow. Contents moved to the line at the top of the page. Every sheet slides up behind the bar, which stays on top, and can be swiped away downwards.
-- 17 December, third round: the theme's sign sits left of the black switch, which keeps its old size, and the dots right of it. Both open Themes & Settings for now; one of them will go. The timer moved up to the progress line: time on the left, place in the book on the right. It still opens today's reading. The iPad and computer layout keeps its own timer, bottom left.
+- 17 December, third round: the theme's sign sits left of the black switch, which keeps its old size, and the dots right of it. The sign goes back to the library, the dots open Themes & Settings (decided 19 December). The coloured half of the switch reaches up to its border, so its outline matches the keys beside it. The timer moved up to the progress line: time on the left, place in the book on the right. It still opens today's reading. The iPad and computer layout keeps its own timer, bottom left.
 - First round, partly replaced by the line above. Bottom bar in a book: reading time on the left, Contents and Words as a sliding switch in the middle (it stays where it was left), settings (three dots) on the right. Coloured in every theme with that theme's highlighters.
 - 13" iPad sideways and computers: same colours on the round buttons, the time in whole minutes at the bottom left.
 - Search in a book is gone (17 December); it wasn't useful here.
@@ -66,6 +66,7 @@ Not tried on a real iPhone or iPad yet.
 ## Voices (17 December)
 - Words were read by the device's own voice, which is unreliable in Safari and missing on some phones. Now our server reads them with Supertonic 3: open, free, female (F1) or male (M2), chosen in a book's Themes & Settings, on Words, the profile and the landing page.
 - In a test with a speech recogniser it was understood better than Apple's Hungarian voice and the three Piper ones. The device's voice is still there for when there is no connection.
+- Speed (18 December): every word on screen is fetched before its tap and kept in memory, so it plays in about a tenth of a second instead of 0.7–3 s. Opening a book or the Words page wakes the model, which takes a few seconds to load after a quiet spell. Words said before come from Vercel's cache in about 0.1 s.
 - The model (400 MB) isn't in git: `pnpm voice:model` fetches it, and the build does so by itself. It makes the one function bigger than 250 MB, which needs Vercel's large functions (on by default for new projects).
 
 ## Waiting for a decision

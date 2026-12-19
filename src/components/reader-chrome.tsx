@@ -30,14 +30,15 @@ function SittingTime({ open, onClick }: { open: boolean; onClick: () => void }) 
 
 /**
  * Read is the page itself, Learn the words saved from it. The pill is the theme's black; only the thumb has a
- * colour, and it slides back to Read by itself when the words are put away.
+ * colour, and it slides back to Read by itself when the words are put away. The thumb reaches right up to the
+ * pill's border, so its outline is as thin as that of the keys on either side.
  */
 function Switch({ learning, words, onPick }: { learning: boolean; words: number; onPick: (p: "read" | "words") => void }) {
   const tab = "relative flex items-center justify-center gap-1.5 rounded-full text-[15px] font-semibold transition-colors duration-300";
   return (
-    <nav aria-label="Reading" className={cn(KEY, "h-12 max-w-[212px] min-w-0 flex-1 rim-1.25 active:scale-100")} style={{ backgroundColor: "var(--bar)", backgroundImage: "none" }}>
+    <nav aria-label="Reading" className={cn(KEY, "h-12 max-w-[212px] min-w-0 flex-1 active:scale-100")} style={{ backgroundColor: "var(--bar)", backgroundImage: "none" }}>
       <div className="relative grid h-full w-full grid-cols-2">
-        <span aria-hidden className={cn("seg absolute inset-y-0 left-0 w-1/2 rounded-full transition-[transform,background-color] duration-[380ms] ease-[cubic-bezier(.32,.72,0,1)]", learning && "translate-x-full")} style={{ backgroundColor: `var(--${learning ? "other" : "noun"})` }} />
+        <span aria-hidden className={cn("seg absolute inset-y-0 left-0 w-1/2 rounded-full transition-[transform,background-color] duration-[380ms] ease-[cubic-bezier(.32,.72,0,1)]", learning && "translate-x-full")} style={{ border: 0, backgroundColor: `var(--${learning ? "other" : "noun"})` }} />
         <button type="button" aria-current={!learning || undefined} onClick={() => onPick("read")} className={cn(tab, learning ? "text-(--bar-ink)" : "text-ink")}>Read</button>
         <button type="button" aria-current={learning || undefined} aria-label={`Learn, ${words} words saved today`} onClick={() => onPick("words")} className={cn(tab, learning ? "text-ink" : "text-(--bar-ink)")}>
           Learn
@@ -124,9 +125,9 @@ export function ReaderChrome({ shown, status, position, value, max, step, marked
           <p className="tag shrink-0 text-[13px] tabular-nums">{position}</p>
         </div>
         <div className={cn("flex justify-between", small ? "gap-1.5" : "gap-2")}>
-          <button type="button" aria-label="Themes" aria-expanded={panel === "themes"} onClick={() => onPick("themes")} className={cn(KEY, "size-12")}>
-            <Emblem className="size-8" />
-          </button>
+          {onClose
+            ? <button type="button" aria-label="Hide the controls" onClick={onClose} className={cn(KEY, "size-12")}><Emblem className="size-8" /></button>
+            : <Link href="/library" aria-label="Back to the library" className={cn(KEY, "size-12")}><Emblem className="size-8" /></Link>}
           <Switch learning={panel === "words"} words={words} onPick={onPick} />
           <button type="button" aria-label="Themes and settings" aria-expanded={panel === "themes"} onClick={() => onPick("themes")} className={cn(KEY, "size-12")} style={tone("adj")}>
             <Ellipsis className="size-6" strokeWidth={2} />

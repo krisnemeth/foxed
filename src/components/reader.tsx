@@ -8,7 +8,7 @@ import { api } from "@/lib/api";
 import { fetchBook } from "@/lib/book-client";
 import type { LookupEntry, LookupResult } from "@/lib/dictionary";
 import type { ReaderSettings } from "@/lib/settings";
-import { hush } from "@/lib/speech";
+import { hush, wake } from "@/lib/speech";
 import { applyTheme } from "@/lib/themes";
 import { timeReading } from "@/lib/reading-timer";
 import { jot } from "@/lib/straight";
@@ -131,6 +131,8 @@ export function Reader({ book: meta, start, settings: initial, saved: initialSav
 
   useEffect(() => { applyTheme(settings.theme, layout.open ? "desk" : "page", dim); }, [settings.theme, dim, layout.open]);
   useEffect(() => () => applyTheme(document.documentElement.dataset.theme ?? "", "desk"), []);
+  // Wakes the voice while the first pages are read, so the first word held doesn't wait for it.
+  useEffect(wake, []);
 
   useEffect(() => {
     // A web page can't reach the screen's own brightness, so this darkens the page instead. Kept per device.
